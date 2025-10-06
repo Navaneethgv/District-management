@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Department Admin Dashboard - {{ department.name }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        }
+        .nav-link {
+            transition: all 0.3s ease;
+        }
+        .nav-link:hover {
+            color: #2563eb !important;
+        }
+        .section {
+            scroll-margin-top: 100px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+    <!-- Department Admin Navigation Bar -->
+    <nav class="bg-white shadow-lg border-b-4 border-blue-600">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <i class="fas fa-building text-2xl text-blue-600 mr-3"></i>
+                        <h1 class="text-xl font-bold text-gray-900">{{ department.name }}</h1>
+                    </div>
+                </div>
+                
+                <!-- Navigation Links -->
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="#overview" class="nav-link text-blue-600 border-b-2 border-blue-600 pb-2">
+                        <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
+                    </a>
+                    <a href="#projects" class="nav-link text-gray-600 hover:text-blue-600 pb-2">
+                        <i class="fas fa-project-diagram mr-2"></i>Projects
+                    </a>
+                    <a href="#daily-updates" class="nav-link text-gray-600 hover:text-blue-600 pb-2">
+                        <i class="fas fa-calendar-day mr-2"></i>Daily Updates
+                    </a>
+                    <a href="#reports" class="nav-link text-gray-600 hover:text-blue-600 pb-2">
+                        <i class="fas fa-chart-line mr-2"></i>Reports
+                    </a>
+                </div>
+                
+                <!-- User Info -->
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm text-gray-600">Welcome, {{ current_user.username }}</span>
+                    <a href="{{ url_for('auth.logout') }}" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm">
+                        <i class="fas fa-sign-out-alt mr-1"></i>Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Overview Section -->
+        <section id="overview" class="mb-12">
+            <div class="mb-6">
+                <h2 class="text-3xl font-bold text-gray-900 mb-2">Department Overview</h2>
+                <p class="text-gray-600">Monitor your department's project progress and daily activities</p>
+            </div>
+
+            <!-- Key Metrics Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <!-- Total Projects -->
+                <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-blue-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Total Projects</p>
+                            <p class="text-3xl font-bold text-blue-600">{{ dashboard_data.total_projects }}</p>
+                        </div>
+                        <div class="bg-blue-100 p-3 rounded-full">
+                            <i class="fas fa-project-diagram text-blue-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Projects -->
+                <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-green-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Active Projects</p>
+                            <p class="text-3xl font-bold text-green-600">{{ dashboard_data.active_projects }}</p>
+                        </div>
+                        <div class="bg-green-100 p-3 rounded-full">
+                            <i class="fas fa-play-circle text-green-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Budget Utilization -->
+                <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-purple-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Budget Used</p>
+                            <p class="text-3xl font-bold text-purple-600">{{ "%.1f"|format(dashboard_data.budget.utilization or 0) }}%</p>
+                        </div>
+                        <div class="bg-purple-100 p-3 rounded-full">
+                            <i class="fas fa-chart-pie text-purple-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Today's Updates -->
+                <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-orange-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Today's Updates</p>
+                            <p class="text-3xl font-bold text-orange-600">{{ dashboard_data.todays_updates or 0 }}</p>
+                        </div>
+                        <div class="bg-orange-100 p-3 rounded-full">
+                            <i class="fas fa-edit text-orange-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Budget Overview Chart -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Budget Summary -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-rupee-sign mr-2 text-green-600"></i>
+                        Budget Summary
+                    </h3>
+                    
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Total Allocated</span>
+                            <span class="font-semibold text-gray-900">₹{{ "%d"|format((dashboard_data.budget.allocated or 0)|round|int) }}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Total Spent</span>
+                            <span class="font-semibold text-green-600">₹{{ "%d"|format((dashboard_data.budget.spent or 0)|round|int) }}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Remaining</span>
+                            <span class="font-semibold text-blue-600">₹{{ "%d"|format((dashboard_data.budget.remaining or 0)|round|int) }}</span>
+                        </div>
+                        
+                        <!-- Progress Bar -->
+                        <div class="w-full bg-gray-200 rounded-full h-3 mt-4">
+                            <div class="bg-gradient-to-r from-green-500 to-blue-500 h-3 rounded-full budget-progress" data-utilization="{{ dashboard_data.budget.utilization or 0 }}"></div>
+                        </div>
+                        <p class="text-xs text-center text-gray-500 mt-1">{{ "%.1f"|format(dashboard_data.budget.utilization or 0) }}% Budget Utilized</p>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-bolt mr-2 text-yellow-600"></i>
+                        Quick Actions
+                    </h3>
+                    
+                    <div class="space-y-3">
+                        <button onclick="showDailyUpdateForm()" class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-plus mr-2"></i>Add Daily Update
+                        </button>
+                        <a href="#projects" class="block w-full bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-lg text-center">
+                            <i class="fas fa-eye mr-2"></i>View All Projects
+                        </a>
+                        <button onclick="generateReport()" class="w-full bg-purple-600 hover:bg-purple-700 text-white px-4 py-3 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-download mr-2"></i>Download Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Projects Section -->
+        <section id="projects" class="mb-12">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-3xl font-bold text-gray-900">Department Projects</h2>
+                <div class="flex space-x-3">
+                    <select id="project-filter" class="bg-white border border-gray-300 rounded-lg px-4 py-2">
+                        <option value="all">All Projects</option>
+                        <option value="active">Active</option>
+                        <option value="completed">Completed</option>
+                        <option value="blocked">Blocked</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Project Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="projects-grid">
+                {% for project in projects %}
+                <div class="bg-white rounded-xl shadow-lg p-6 project-card transition-all duration-300 hover:shadow-xl" data-status="{{ project.status|lower }}">
+                    <!-- Project Header -->
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="flex-1">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-1">{{ project.name }}</h3>
+                            <p class="text-sm text-gray-600 mb-2">{{ (project.description or 'No description available')[:100] }}...</p>
+                        </div>
+                        <span class="status-badge status-{{ project.status|lower }}">
+                            {{ project.status|replace('_', ' ')|title }}
+                        </span>
+                    </div>
+                    
+                    <!-- Project Details -->
+                    <div class="space-y-3 mb-4">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">Progress:</span>
+                            <span class="font-semibold">{{ project.progress_percentage or 0 }}%</span>
+                        </div>
+                        
+                        <!-- Progress Bar -->
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-blue-600 h-2 rounded-full project-progress" data-progress="{{ project.progress_percentage or 0 }}"></div>
+                        </div>
+                        
+                        <!-- Budget Info -->
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">Budget:</span>
+                            <span class="text-green-600 font-semibold">
+                                ₹{{ "%d"|format((project.budget_spent or 0)|round|int) }} / ₹{{ "%d"|format((project.budget_allocated or 0)|round|int) }}
+                            </span>
+                        </div>
+                        
+                        <!-- Last Update -->
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">Last Update:</span>
+                            <span class="text-gray-800">
+                                {% if project.last_update %}
+                                    {{ project.last_update.strftime('%d %b %Y') }}
+                                {% else %}
+                                    Never
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="flex space-x-2">
+                        <button onclick="addDailyUpdate('{{ project.id }}')" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm">
+                            <i class="fas fa-plus mr-1"></i>Update
+                        </button>
+                        <button onclick="viewProjectDetails('{{ project.id }}')" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white px-3 py-2 rounded-lg text-sm">
+                            <i class="fas fa-eye mr-1"></i>View
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- Daily Updates Section -->
+        <section id="daily-updates" class="mb-12">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-3xl font-bold text-gray-900">Recent Daily Updates</h2>
+                <button onclick="showDailyUpdateForm()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg">
+                    <i class="fas fa-plus mr-2"></i>Add Update
+                </button>
+            </div>
+
+            <!-- Updates Timeline -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="space-y-4">
+                    {% for update in dashboard_data.recent_updates %}
+                    <div class="border-l-4 border-blue-600 pl-4 py-3">
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="font-semibold text-gray-900">{{ update.project.name }}</h4>
+                            <span class="text-sm text-gray-500">{{ update.timestamp.strftime('%d %b %Y, %I:%M %p') }}</span>
+                        </div>
+                        <p class="text-gray-700 text-sm mb-2">{{ update.update_text }}</p>
+                        <div class="flex items-center space-x-4 text-xs text-gray-600">
+                            <span><i class="fas fa-percentage mr-1"></i>Progress: {{ update.progress_percentage or 0 }}%</span>
+                            {% if update.budget_spent %}
+                            <span><i class="fas fa-rupee-sign mr-1"></i>Spent: ₹{{ "%d"|format((update.budget_spent or 0)|round|int) }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reports" class="mb-12">
+            <div class="mb-6">
+                <h2 class="text-3xl font-bold text-gray-900 mb-2">Reports & Analytics</h2>
+                <p class="text-gray-600">Generate comprehensive reports for your department</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Department Summary Report -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-building text-4xl text-blue-600 mb-3"></i>
+                        <h3 class="text-lg font-semibold text-gray-900">Department Summary</h3>
+                        <p class="text-sm text-gray-600">Complete department overview with all projects</p>
+                    </div>
+                    <button onclick="generateReport('department')" class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-lg">
+                        <i class="fas fa-download mr-2"></i>Generate PDF
+                    </button>
+                </div>
+
+                <!-- Budget Report -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-chart-pie text-4xl text-green-600 mb-3"></i>
+                        <h3 class="text-lg font-semibold text-gray-900">Budget Analysis</h3>
+                        <p class="text-sm text-gray-600">Detailed budget utilization and spending patterns</p>
+                    </div>
+                    <button onclick="generateReport('budget')" class="w-full bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-lg">
+                        <i class="fas fa-download mr-2"></i>Generate PDF
+                    </button>
+                </div>
+
+                <!-- Daily Updates Report -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-calendar-alt text-4xl text-purple-600 mb-3"></i>
+                        <h3 class="text-lg font-semibold text-gray-900">Activity Report</h3>
+                        <p class="text-sm text-gray-600">Daily updates and project progress timeline</p>
+                    </div>
+                    <button onclick="generateReport('activity')" class="w-full bg-purple-600 hover:bg-purple-700 text-white px-4 py-3 rounded-lg">
+                        <i class="fas fa-download mr-2"></i>Generate PDF
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Daily Update Modal -->
+<div id="dailyUpdateModal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div class="flex items-center justify-center min-h-screen px-4">
+        <div class="fixed inset-0 bg-black opacity-50"></div>
+        <div class="bg-white rounded-xl shadow-2xl max-w-2xl w-full z-10 relative">
+            <div class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-6 rounded-t-xl">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xl font-semibold">Add Daily Update</h3>
+                    <button onclick="closeDailyUpdateModal()" class="text-white hover:text-gray-200">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <form id="dailyUpdateForm" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Select Project</label>
+                    <select id="update-project-select" name="project_id" class="w-full border border-gray-300 rounded-lg px-4 py-2" required>
+                        <option value="">Choose a project...</option>
+                        {% for project in projects %}
+                        <option value="{{ project.id }}">{{ project.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Update Description</label>
+                    <textarea name="update_text" rows="4" class="w-full border border-gray-300 rounded-lg px-4 py-2" placeholder="Describe today's progress, activities, or challenges..." required></textarea>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Progress (%)</label>
+                        <input type="range" name="progress_percentage" min="0" max="100" value="0" class="w-full" onchange="updateProgressDisplay(this.value)">
+                        <div class="text-center text-sm text-blue-600 font-semibold mt-1">
+                            <span id="progress-display">0</span>%
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Budget Spent Today</label>
+                        <input type="number" name="daily_budget_spent" min="0" step="0.01" class="w-full border border-gray-300 rounded-lg px-4 py-2" placeholder="Amount in ₹">
+                    </div>
+                </div>
+                
+                <div class="flex justify-end space-x-3 pt-4">
+                    <button type="button" onclick="closeDailyUpdateModal()" class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg">
+                        <i class="fas fa-save mr-2"></i>Save Update
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Styles and Scripts -->
+<style>
+.nav-link {
+    transition: all 0.3s ease;
+}
+
+.status-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.status-active { background-color: #dbeafe; color: #1d4ed8; }
+.status-completed { background-color: #dcfce7; color: #166534; }
+.status-blocked { background-color: #fee2e2; color: #dc2626; }
+.status-planning { background-color: #fef3c7; color: #92400e; }
+
+.project-card:hover {
+    transform: translateY(-4px);
+}
+
+#dailyUpdateModal.show {
+    display: block;
+}
+</style>
+
+<script>
+// Set progress bar widths after page load
+document.addEventListener('DOMContentLoaded', function() {
+    // Set project progress bars
+    document.querySelectorAll('.project-progress').forEach(function(bar) {
+        bar.style.width = bar.getAttribute('data-progress') + '%';
+    });
+    
+    // Set budget progress bar
+    const budgetBar = document.querySelector('.budget-progress');
+    if (budgetBar) {
+        budgetBar.style.width = budgetBar.getAttribute('data-utilization') + '%';
+    }
+});
+
+// Project filtering
+document.getElementById('project-filter').addEventListener('change', function() {
+    const filter = this.value;
+    const projects = document.querySelectorAll('.project-card');
+    
+    projects.forEach(function(project) {
+        if (filter === 'all' || project.getAttribute('data-status') === filter) {
+            project.style.display = 'block';
+        } else {
+            project.style.display = 'none';
+        }
+    });
+});
+
+// Daily Update Modal Functions
+function showDailyUpdateForm(projectId = null) {
+    const modal = document.getElementById('dailyUpdateModal');
+    modal.classList.remove('hidden');
+    modal.classList.add('show');
+    
+    if (projectId) {
+        document.getElementById('update-project-select').value = projectId;
+    }
+}
+
+function closeDailyUpdateModal() {
+    const modal = document.getElementById('dailyUpdateModal');
+    modal.classList.add('hidden');
+    modal.classList.remove('show');
+}
+
+function updateProgressDisplay(value) {
+    document.getElementById('progress-display').textContent = value;
+}
+
+function addDailyUpdate(projectId) {
+    showDailyUpdateForm(projectId);
+}
+
+function viewProjectDetails(projectId) {
+    window.location.href = `/department-admin/projects/${projectId}`;
+}
+
+// Report Generation
+function generateReport(type = 'department') {
+    const reportUrl = `/department-admin/reports/${type}`;
+    window.open(reportUrl, '_blank');
+}
+
+// Handle Daily Update Form Submission
+document.getElementById('dailyUpdateForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    
+    fetch('/department-admin/daily-updates', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrf_token]').value
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            closeDailyUpdateModal();
+            location.reload(); // Refresh to show new update
+        } else {
+            alert('Error adding update: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while saving the update.');
+    });
+});
+
+// Smooth scrolling for navigation
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+            target.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+    });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-semibold text-gray-900">Departments</h1>
+        {% if current_user.role == 'super_admin' %}
+        <a href="{{ url_for('departments.new_department') }}"
+           class="bg-primary hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+            New Department
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {% for department in departments %}
+        <div class="bg-white shadow rounded-lg overflow-hidden">
+            <div class="px-4 py-5 sm:p-6">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h3 class="text-lg font-medium text-gray-900">
+                            {{ department.name }}
+                        </h3>
+                        <p class="mt-1 text-sm text-gray-600">
+                            {{ department.district.name if department.district else "No District" }}
+                        </p>
+                        <p class="mt-1 text-sm text-gray-500">
+                            {{ department_stats[department.id].total_projects }} Projects
+                        </p>
+                    </div>
+                    {% if current_user.role == 'super_admin' %}
+                    <a href="{{ url_for('departments.edit_department', id=department.id) }}"
+                       class="text-primary hover:text-blue-700">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                        </svg>
+                    </a>
+                    {% endif %}
+                </div>
+
+                <div class="mt-4">
+                    <div class="flex justify-between text-sm mb-1">
+                        <span class="text-gray-600">Project Status</span>
+                    </div>
+                    <div class="flex space-x-2 text-xs">
+                        <div class="bg-blue-100 text-blue-800 px-2 py-1 rounded">
+                            {{ department_stats[department.id].ongoing_projects }} Ongoing
+                        </div>
+                        <div class="bg-green-100 text-green-800 px-2 py-1 rounded">
+                            {{ department_stats[department.id].completed_projects }} Completed
+                        </div>
+                        <div class="bg-red-100 text-red-800 px-2 py-1 rounded">
+                            {{ department_stats[department.id].blocked_projects }} Blocked
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <div class="flex justify-between text-sm mb-1">
+                        <span class="text-gray-600">Budget Utilization</span>
+                        <span class="text-gray-900">{{ "%.1f"|format(department_stats[department.id].budget_utilization) }}%</span>
+                    </div>
+                    <div class="relative pt-1">
+                        <div class="overflow-hidden h-2 text-xs flex rounded bg-gray-200">
+                            {% set width = department_stats[department.id].budget_utilization if department_stats[department.id].budget_utilization is defined else 0 %}
+                            <div class="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center w-[{{ width }}%] {% if width > 90 %}bg-red-500{% elif width > 75 %}bg-yellow-500{% else %}bg-green-500{% endif %}">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-xs text-gray-500 mt-1">
+                        ₹{{ "{:,.2f}".format(department_stats[department.id].total_spent) }} /
+                        ₹{{ "{:,.2f}".format(department_stats[department.id].total_allocated) }}
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <a href="{{ url_for('departments.view_department', id=department.id) }}"
+                       class="block text-center bg-gray-50 hover:bg-gray-100 text-gray-800 font-semibold py-2 px-4 rounded">
+                        View Details
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

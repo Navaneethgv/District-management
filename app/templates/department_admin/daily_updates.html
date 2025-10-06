@@ -1,0 +1,392 @@
+{% extends "department_admin/base.html" %}
+
+{% block title %}Daily Updates{% endblock %}
+
+{% block content %}
+<!-- Daily Updates Section -->
+<section id="daily-updates">
+    <div class="mb-6">
+        <h2 class="text-3xl font-bold text-gray-900 mb-2">Daily Updates</h2>
+        <p class="text-gray-600">Track and manage daily project activities and progress</p>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center space-x-4">
+                <button onclick="showDailyUpdateForm()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg">
+                    <i class="fas fa-plus mr-2"></i>Add Daily Update
+                </button>
+                
+                <select id="project-filter" class="border border-gray-300 rounded-lg px-4 py-2">
+                    <option value="all">All Projects</option>
+                    {% for project in projects %}
+                    <option value="{{ project.id }}">{{ project.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="flex items-center space-x-2">
+                <input type="date" id="date-filter" class="border border-gray-300 rounded-lg px-4 py-2" 
+                       value="{{ current_date.strftime('%Y-%m-%d') }}">
+                <button onclick="exportUpdates()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
+                    <i class="fas fa-download mr-2"></i>Export
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Updates Timeline -->
+    <div class="bg-white rounded-xl shadow-lg">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h3 class="text-lg font-semibold text-gray-900">Activity Timeline</h3>
+        </div>
+        
+        <div class="p-6">
+            {% if recent_updates %}
+            <div class="space-y-6">
+                {% for update in recent_updates %}
+                <div class="update-item border-l-4 border-blue-500 pl-6 py-4 bg-gray-50 rounded-r-lg" data-project-id="{{ update.project.id }}">
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <!-- Update Header -->
+                            <div class="flex items-center space-x-3 mb-2">
+                                <h4 class="text-lg font-semibold text-gray-900">{{ update.project.name }}</h4>
+                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                    {{ update.progress_percentage or 0 }}% Progress
+                                </span>
+                                <span class="text-sm text-gray-500">
+                                    {{ update.timestamp.strftime('%d %b %Y, %I:%M %p') }}
+                                </span>
+                            </div>
+                            
+                            <!-- Update Content -->
+                            <div class="mb-3">
+                                <p class="text-gray-700 leading-relaxed">{{ update.update_text }}</p>
+                            </div>
+                            
+                            <!-- Budget Information -->
+                            {% if update.budget_spent_today and update.budget_spent_today > 0 %}
+                            <div class="mb-3 p-3 bg-green-50 rounded-lg">
+                                <div class="flex items-center text-sm text-green-800">
+                                    <i class="fas fa-rupee-sign mr-2"></i>
+                                    Budget spent today: <strong class="ml-1">₹{{ "{:,.2f}".format(update.budget_spent_today) }}</strong>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            <!-- Challenges -->
+                            {% if update.challenges %}
+                            <div class="mb-3 p-3 bg-red-50 rounded-lg">
+                                <div class="flex items-start text-sm text-red-800">
+                                    <i class="fas fa-exclamation-triangle mr-2 mt-0.5 flex-shrink-0"></i>
+                                    <div>
+                                        <p class="font-medium mb-1">Challenges:</p>
+                                        <p>{{ update.challenges }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            <!-- Next Steps -->
+                            {% if update.next_steps %}
+                            <div class="mb-3 p-3 bg-blue-50 rounded-lg">
+                                <div class="flex items-start text-sm text-blue-800">
+                                    <i class="fas fa-arrow-right mr-2 mt-0.5 flex-shrink-0"></i>
+                                    <div>
+                                        <p class="font-medium mb-1">Next Steps:</p>
+                                        <p>{{ update.next_steps }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="flex flex-col space-y-2 ml-4">
+                            <button data-update-id="{{ update.id }}" class="edit-update-btn bg-yellow-600 hover:bg-yellow-700 text-white px-3 py-1 rounded text-xs">
+                                <i class="fas fa-edit mr-1"></i>Edit
+                            </button>
+                            <button data-update-id="{{ update.id }}" class="delete-update-btn bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-xs">
+                                <i class="fas fa-trash mr-1"></i>Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Pagination -->
+            <div class="mt-8 flex justify-center">
+                <nav class="flex items-center space-x-2">
+                    <button class="px-3 py-1 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">Previous</button>
+                    <span class="px-3 py-1 bg-blue-600 text-white rounded-lg text-sm">1</span>
+                    <button class="px-3 py-1 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">Next</button>
+                </nav>
+            </div>
+            {% else %}
+            <!-- Empty State -->
+            <div class="text-center py-12">
+                <div class="bg-gray-100 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-calendar-day text-gray-400 text-3xl"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-900 mb-2">No Updates Found</h3>
+                <p class="text-gray-600 mb-6">Start tracking your daily project activities by adding your first update.</p>
+                <button onclick="showDailyUpdateForm()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg">
+                    <i class="fas fa-plus mr-2"></i>Add Your First Update
+                </button>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <div class="flex items-center">
+                <div class="bg-blue-100 p-3 rounded-full mr-4">
+                    <i class="fas fa-edit text-blue-600 text-xl"></i>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-600">Total Updates</p>
+                    <p class="text-2xl font-bold text-blue-600">{{ total_updates }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <div class="flex items-center">
+                <div class="bg-green-100 p-3 rounded-full mr-4">
+                    <i class="fas fa-calendar text-green-600 text-xl"></i>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-600">This Week</p>
+                    <p class="text-2xl font-bold text-green-600">{{ weekly_updates }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <div class="flex items-center">
+                <div class="bg-purple-100 p-3 rounded-full mr-4">
+                    <i class="fas fa-chart-line text-purple-600 text-xl"></i>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-600">Avg per Day</p>
+                    <p class="text-2xl font-bold text-purple-600">{{ daily_average }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block modals %}
+<!-- Daily Update Modal -->
+<div id="dailyUpdateModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+    <div class="relative top-10 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white">
+        <div class="flex justify-between items-center pb-4 border-b">
+            <h3 class="text-lg font-semibold text-gray-900">Add Daily Update</h3>
+            <button onclick="closeDailyUpdateModal()" class="text-gray-400 hover:text-gray-600">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        
+        <form id="dailyUpdateForm" class="p-6 space-y-4">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Select Project</label>
+                <select id="update-project-select" name="project_id" class="w-full border border-gray-300 rounded-lg px-4 py-2" required>
+                    <option value="">Choose a project...</option>
+                    {% for project in projects %}
+                    <option value="{{ project.id }}">{{ project.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Update Description</label>
+                <textarea name="update_text" rows="4" class="w-full border border-gray-300 rounded-lg px-4 py-2" placeholder="Describe today's progress, activities, or achievements..." required></textarea>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Progress (%)</label>
+                    <input type="range" name="progress_percentage" min="0" max="100" value="0" class="w-full" onchange="updateProgressDisplay(this.value)">
+                    <div class="text-center text-sm text-blue-600 font-semibold mt-1">
+                        <span id="progress-display">0</span>%
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Budget Spent Today</label>
+                    <input type="number" name="budget_spent_today" class="w-full border border-gray-300 rounded-lg px-4 py-2" placeholder="0.00" step="0.01" min="0">
+                </div>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Challenges (Optional)</label>
+                <textarea name="challenges" rows="2" class="w-full border border-gray-300 rounded-lg px-4 py-2" placeholder="Any challenges or obstacles faced today..."></textarea>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Next Steps (Optional)</label>
+                <textarea name="next_steps" rows="2" class="w-full border border-gray-300 rounded-lg px-4 py-2" placeholder="Planned activities for tomorrow or upcoming days..."></textarea>
+            </div>
+            
+            <div class="flex justify-end space-x-3">
+                <button type="button" onclick="closeDailyUpdateModal()" class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+                    Cancel
+                </button>
+                <button type="submit" class="px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg">
+                    <i class="fas fa-save mr-2"></i>Save Update
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+// Filter functions
+document.getElementById('project-filter').addEventListener('change', function() {
+    const projectId = this.value;
+    const updates = document.querySelectorAll('.update-item');
+    
+    updates.forEach(function(update) {
+        if (projectId === 'all' || update.getAttribute('data-project-id') === projectId) {
+            update.style.display = 'block';
+        } else {
+            update.style.display = 'none';
+        }
+    });
+});
+
+document.getElementById('date-filter').addEventListener('change', function() {
+    // Implement date filtering
+    const selectedDate = this.value;
+    // This would typically trigger a server request to filter by date
+    location.href = `/department-admin/daily-updates?date=${selectedDate}`;
+});
+
+// Modal Functions
+function showDailyUpdateForm(projectId = null) {
+    const modal = document.getElementById('dailyUpdateModal');
+    modal.classList.remove('hidden');
+    
+    if (projectId) {
+        document.getElementById('update-project-select').value = projectId;
+    }
+}
+
+function closeDailyUpdateModal() {
+    const modal = document.getElementById('dailyUpdateModal');
+    modal.classList.add('hidden');
+    document.getElementById('dailyUpdateForm').reset();
+    document.getElementById('progress-display').textContent = '0';
+}
+
+function updateProgressDisplay(value) {
+    document.getElementById('progress-display').textContent = value;
+}
+
+function editUpdate(updateId) {
+    // Implementation for edit update
+    alert('Edit update functionality - to be implemented');
+}
+
+function deleteUpdate(updateId) {
+    if (confirm('Are you sure you want to delete this update?')) {
+        fetch(`/department-admin/daily-updates/${updateId}`, {
+            method: 'DELETE',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrf_token]').value
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error deleting update: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while deleting the update.');
+        });
+    }
+}
+
+// Event listeners for update buttons
+document.addEventListener('DOMContentLoaded', function() {
+    // Edit update buttons
+    document.querySelectorAll('.edit-update-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const updateId = this.getAttribute('data-update-id');
+            editUpdate(updateId);
+        });
+    });
+    
+    // Delete update buttons
+    document.querySelectorAll('.delete-update-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const updateId = this.getAttribute('data-update-id');
+            deleteUpdate(updateId);
+        });
+    });
+});
+
+function editUpdate(updateId) {
+    // Implementation for edit update
+    alert('Edit update functionality will be implemented for ID: ' + updateId);
+}
+
+function deleteUpdate(updateId) {
+    if (confirm('Are you sure you want to delete this update?')) {
+        // Implementation for delete update
+        alert('Delete update functionality will be implemented for ID: ' + updateId);
+    }
+}
+
+function exportUpdates() {
+    const projectFilter = document.getElementById('project-filter').value;
+    const dateFilter = document.getElementById('date-filter').value;
+    let url = '/department-admin/daily-updates/export?';
+    
+    if (projectFilter !== 'all') {
+        url += `project_id=${projectFilter}&`;
+    }
+    if (dateFilter) {
+        url += `date=${dateFilter}&`;
+    }
+    
+    window.location.href = url;
+}
+
+// Handle Daily Update Form Submission
+document.getElementById('dailyUpdateForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    
+    fetch('/department-admin/daily-updates', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            closeDailyUpdateModal();
+            location.reload();
+        } else {
+            alert('Error adding update: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while saving the update.');
+    });
+});
+{% endblock %}

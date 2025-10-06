@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="max-w-3xl mx-auto">
+        <h1 class="text-2xl font-semibold text-gray-900 mb-6">
+            {% if department %}Edit Department{% else %}New Department{% endif %}
+        </h1>
+
+        <form method="POST" class="bg-white shadow rounded-lg p-6">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            
+            <div class="space-y-6">
+                <div>
+                    <label for="name" class="block text-sm font-medium text-gray-700">Department Name</label>
+                    <input type="text" name="name" id="name"
+                           value="{{ department.name if department else '' }}"
+                           class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary"
+                           required>
+                </div>
+
+                <div>
+                    <label for="district_id" class="block text-sm font-medium text-gray-700">District</label>
+                    <select name="district_id" id="district_id"
+                           class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary"
+                           required>
+                        <option value="">Select a District</option>
+                        {% for district in districts %}
+                        <option value="{{ district.id }}" 
+                                {% if department and department.district_id == district.id %}selected{% endif %}
+                                {% if current_user.role == 'district_admin' and current_user.district_id != district.id %}disabled{% endif %}>
+                            {{ district.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label for="description" class="block text-sm font-medium text-gray-700">Description</label>
+                    <textarea name="description" id="description" rows="4"
+                              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary">{{ department.description if department else '' }}</textarea>
+                </div>
+
+                <div class="flex justify-end space-x-4">
+                    <a href="{{ url_for('departments.index') }}"
+                       class="bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-2 px-4 rounded">
+                        Cancel
+                    </a>
+                    <button type="submit"
+                            class="bg-primary hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded">
+                        {% if department %}Save Changes{% else %}Create Department{% endif %}
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="error-container">
+    <h1>500 - Internal Server Error</h1>
+    <p>An unexpected error has occurred. Please try again later.</p>
+    {% if config.DEBUG %}
+    <div class="error-details">
+        <pre>{{ error }}</pre>
+    </div>
+    {% endif %}
+    <a href="{{ url_for('index') }}" class="btn btn-primary">Go to Home</a>
+</div>
+{% endblock %}

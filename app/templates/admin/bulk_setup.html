@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+{% block title %}Bulk District Setup - District Management System{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
+    <!-- Header -->
+    <div class="bg-white/80 backdrop-blur-lg border-b border-gray-200/50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900 flex items-center">
+                        <i class="fas fa-upload mr-3 text-blue-600"></i>
+                        Bulk District Setup
+                    </h1>
+                    <p class="text-gray-600 mt-1">Upload CSV file to create multiple districts with administrators</p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="{{ url_for('admin.manage_districts') }}" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors">
+                        <i class="fas fa-list mr-2"></i>View Districts
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mx-auto px-6 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Upload Form -->
+            <div class="lg:col-span-2">
+                <div class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl border border-white/20 p-8">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-6 flex items-center">
+                        <i class="fas fa-file-csv mr-2 text-green-600"></i>
+                        Upload Districts CSV File
+                    </h2>
+                    
+                    <form action="{{ url_for('admin.bulk_setup') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        
+                        <!-- File Upload -->
+                        <div class="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-blue-500 transition-colors">
+                            <div class="mb-4">
+                                <i class="fas fa-cloud-upload-alt text-4xl text-gray-400"></i>
+                            </div>
+                            <div>
+                                <label for="csv_file" class="cursor-pointer">
+                                    <span class="text-lg font-medium text-gray-900">Choose CSV File</span>
+                                    <span class="block text-sm text-gray-500 mt-1">Or drag and drop here</span>
+                                </label>
+                                <input type="file" 
+                                       id="csv_file" 
+                                       name="csv_file" 
+                                       accept=".csv" 
+                                       required
+                                       class="hidden">
+                            </div>
+                            <div id="file-info" class="mt-4 hidden">
+                                <div class="bg-green-50 border border-green-200 rounded-lg p-3">
+                                    <div class="flex items-center">
+                                        <i class="fas fa-file-csv text-green-600 mr-2"></i>
+                                        <span id="file-name" class="text-sm font-medium text-green-800"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Submit Button -->
+                        <div class="flex justify-center">
+                            <button type="submit" 
+                                    class="px-8 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold rounded-xl hover:shadow-lg transition-all duration-300">
+                                <i class="fas fa-upload mr-2"></i>
+                                Upload and Create Districts
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Sample CSV Download -->
+                <div class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl border border-white/20 p-6 mt-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                        <i class="fas fa-download mr-2 text-purple-600"></i>
+                        Download Sample CSV Template
+                    </h3>
+                    <p class="text-gray-600 mb-4">Use this template to format your districts data correctly:</p>
+                    <button onclick="downloadSampleCSV()" 
+                            class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-lg transition-colors">
+                        <i class="fas fa-file-download mr-2"></i>
+                        Download Sample CSV
+                    </button>
+                </div>
+            </div>
+
+            <!-- Instructions -->
+            <div class="space-y-6">
+                <!-- CSV Format Instructions -->
+                <div class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl border border-white/20 p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                        <i class="fas fa-info-circle mr-2 text-blue-600"></i>
+                        CSV Format Requirements
+                    </h3>
+                    <div class="space-y-3 text-sm">
+                        <div class="bg-gray-50 p-3 rounded-lg">
+                            <p class="font-mono text-xs text-gray-800">
+                                district_name,district_type,dc_name,dc_email,temp_password
+                            </p>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex items-start">
+                                <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                                <div>
+                                    <strong>district_name:</strong> Full district name
+                                    <br><span class="text-gray-500">Example: "Mumbai Central"</span>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                                <div>
+                                    <strong>district_type:</strong> Urban/Rural/General
+                                    <br><span class="text-gray-500">Example: "Urban"</span>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                                <div>
+                                    <strong>dc_name:</strong> District Collector full name
+                                    <br><span class="text-gray-500">Example: "Dr. Rajesh Kumar"</span>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                                <div>
+                                    <strong>dc_email:</strong> Login email for DC
+                                    <br><span class="text-gray-500">Example: "rajesh.mumbai@gov.in"</span>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                                <div>
+                                    <strong>temp_password:</strong> Temporary login password
+                                    <br><span class="text-gray-500">Example: "TempPass@123"</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- What Gets Created -->
+                <div class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl border border-white/20 p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                        <i class="fas fa-cogs mr-2 text-green-600"></i>
+                        What Gets Created
+                    </h3>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex items-center">
+                            <i class="fas fa-building text-blue-500 mr-3"></i>
+                            <span>District record in database</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fas fa-user-tie text-purple-500 mr-3"></i>
+                            <span>District Collector admin account</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fas fa-sitemap text-green-500 mr-3"></i>
+                            <span>12 standard government departments</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fas fa-key text-orange-500 mr-3"></i>
+                            <span>Login credentials for each DC</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Login Instructions -->
+                <div class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl border border-white/20 p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                        <i class="fas fa-sign-in-alt mr-2 text-indigo-600"></i>
+                        After Upload - How to Login
+                    </h3>
+                    <div class="space-y-3 text-sm">
+                        <div class="bg-indigo-50 p-4 rounded-lg">
+                            <p class="font-semibold text-indigo-900 mb-2">District Collectors can login with:</p>
+                            <div class="space-y-1 text-indigo-800">
+                                <p><strong>Email:</strong> The email from CSV file</p>
+                                <p><strong>Password:</strong> The temp_password from CSV</p>
+                                <p><strong>Login URL:</strong> /auth/login</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-600">
+                            <i class="fas fa-exclamation-triangle text-yellow-500 mr-2"></i>
+                            Advise users to change their password after first login
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('csv_file').addEventListener('change', function(e) {
+    const fileInfo = document.getElementById('file-info');
+    const fileName = document.getElementById('file-name');
+    
+    if (e.target.files.length > 0) {
+        fileName.textContent = e.target.files[0].name;
+        fileInfo.classList.remove('hidden');
+    } else {
+        fileInfo.classList.add('hidden');
+    }
+});
+
+// Drag and drop functionality
+const dropZone = document.querySelector('.border-dashed');
+const fileInput = document.getElementById('csv_file');
+
+['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+    dropZone.addEventListener(eventName, preventDefaults, false);
+});
+
+function preventDefaults(e) {
+    e.preventDefault();
+    e.stopPropagation();
+}
+
+['dragenter', 'dragover'].forEach(eventName => {
+    dropZone.addEventListener(eventName, highlight, false);
+});
+
+['dragleave', 'drop'].forEach(eventName => {
+    dropZone.addEventListener(eventName, unhighlight, false);
+});
+
+function highlight() {
+    dropZone.classList.add('border-blue-500', 'bg-blue-50');
+}
+
+function unhighlight() {
+    dropZone.classList.remove('border-blue-500', 'bg-blue-50');
+}
+
+dropZone.addEventListener('drop', handleDrop, false);
+
+function handleDrop(e) {
+    const dt = e.dataTransfer;
+    const files = dt.files;
+    
+    if (files.length > 0 && files[0].name.endsWith('.csv')) {
+        fileInput.files = files;
+        const event = new Event('change');
+        fileInput.dispatchEvent(event);
+    }
+}
+
+function downloadSampleCSV() {
+    const csvContent = `district_name,district_type,dc_name,dc_email,temp_password
+Mumbai Central,Urban,Dr. Rajesh Kumar,rajesh.mumbai@gov.in,TempPass@123
+Pune Rural,Rural,Ms. Priya Sharma,priya.pune@gov.in,SecurePass@456
+Nashik General,General,Mr. Amit Patel,amit.nashik@gov.in,AdminPass@789`;
+    
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.setAttribute('hidden', '');
+    a.setAttribute('href', url);
+    a.setAttribute('download', 'districts_sample.csv');
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+}
+</script>
+{% endblock %}

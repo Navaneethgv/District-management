@@ -1,0 +1,374 @@
+{% extends "department_admin/base.html" %}
+
+{% block title %}Reports{% endblock %}
+
+{% block content %}
+<!-- Reports Section -->
+<section id="reports">
+    <div class="mb-6">
+        <h2 class="text-3xl font-bold text-gray-900 mb-2">Department Reports</h2>
+        <p class="text-gray-600">Generate comprehensive reports for analysis and planning</p>
+    </div>
+
+    <!-- Report Categories -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        
+        <!-- Department Summary Report -->
+        <div class="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-shadow">
+            <div class="flex items-center justify-between mb-4">
+                <div class="bg-blue-100 p-3 rounded-full">
+                    <i class="fas fa-building text-blue-600 text-2xl"></i>
+                </div>
+                <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2 py-1 rounded-full">OVERVIEW</span>
+            </div>
+            
+            <h3 class="text-xl font-semibold text-gray-900 mb-2">Department Summary</h3>
+            <p class="text-gray-600 text-sm mb-4">Complete overview of department performance, project statistics, and budget utilization.</p>
+            
+            <div class="space-y-2 mb-6">
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-500">Projects Covered:</span>
+                    <span class="font-medium">{{ dashboard_data.total_projects }}</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-500">Date Range:</span>
+                    <span class="font-medium">All Time</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-500">Report Type:</span>
+                    <span class="font-medium">HTML/PDF</span>
+                </div>
+            </div>
+            
+            <button onclick="generateReport('department')" class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-lg transition-colors">
+                <i class="fas fa-file-alt mr-2"></i>Generate Report
+            </button>
+        </div>
+
+        <!-- Budget Analysis Report -->
+        <div class="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-shadow">
+            <div class="flex items-center justify-between mb-4">
+                <div class="bg-green-100 p-3 rounded-full">
+                    <i class="fas fa-chart-pie text-green-600 text-2xl"></i>
+                </div>
+                <span class="bg-green-100 text-green-800 text-xs font-semibold px-2 py-1 rounded-full">FINANCIAL</span>
+            </div>
+            
+            <h3 class="text-xl font-semibold text-gray-900 mb-2">Budget Analysis</h3>
+            <p class="text-gray-600 text-sm mb-4">Detailed financial analysis with budget allocation, utilization, and project-wise spending breakdown.</p>
+            
+            <div class="space-y-2 mb-6">
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-500">Total Budget:</span>
+                    <span class="font-medium">₹{{ "{:,.0f}".format(dashboard_data.total_budget_allocated) }}</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-500">Utilization:</span>
+                    <span class="font-medium">{{ "%.1f"|format(dashboard_data.budget_utilization) }}%</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-500">Report Type:</span>
+                    <span class="font-medium">HTML/PDF</span>
+                </div>
+            </div>
+            
+            <button onclick="generateReport('budget')" class="w-full bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-lg transition-colors">
+                <i class="fas fa-chart-bar mr-2"></i>Generate Report
+            </button>
+        </div>
+
+        <!-- Activity Report -->
+        <div class="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-shadow">
+            <div class="flex items-center justify-between mb-4">
+                <div class="bg-purple-100 p-3 rounded-full">
+                    <i class="fas fa-calendar-alt text-purple-600 text-2xl"></i>
+                </div>
+                <span class="bg-purple-100 text-purple-800 text-xs font-semibold px-2 py-1 rounded-full">ACTIVITY</span>
+            </div>
+            
+            <h3 class="text-xl font-semibold text-gray-900 mb-2">Activity Report</h3>
+            <p class="text-gray-600 text-sm mb-4">Timeline of daily updates, project activities, and progress tracking with detailed insights.</p>
+            
+            <div class="space-y-2 mb-6">
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-500">Total Updates:</span>
+                    <span class="font-medium">{{ total_updates }}</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-500">Recent Activity:</span>
+                    <span class="font-medium">Last 30 days</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-500">Report Type:</span>
+                    <span class="font-medium">HTML/PDF</span>
+                </div>
+            </div>
+            
+            <button onclick="generateReport('activity')" class="w-full bg-purple-600 hover:bg-purple-700 text-white px-4 py-3 rounded-lg transition-colors">
+                <i class="fas fa-clock mr-2"></i>Generate Report
+            </button>
+        </div>
+    </div>
+
+    <!-- Custom Report Builder -->
+    <div class="mt-12 bg-white rounded-xl shadow-lg">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h3 class="text-lg font-semibold text-gray-900">Custom Report Builder</h3>
+            <p class="text-sm text-gray-600">Create customized reports with specific parameters</p>
+        </div>
+        
+        <form id="customReportForm" class="p-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                
+                <!-- Report Type -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Report Type</label>
+                    <select name="report_type" class="w-full border border-gray-300 rounded-lg px-4 py-2" required>
+                        <option value="">Select Type</option>
+                        <option value="department">Department Summary</option>
+                        <option value="budget">Budget Analysis</option>
+                        <option value="activity">Activity Report</option>
+                        <option value="project_wise">Project-wise Report</option>
+                    </select>
+                </div>
+
+                <!-- Date Range -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Start Date</label>
+                    <input type="date" name="start_date" class="w-full border border-gray-300 rounded-lg px-4 py-2" 
+                           value="{{ (current_date - timedelta(days=30)).strftime('%Y-%m-%d') }}">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">End Date</label>
+                    <input type="date" name="end_date" class="w-full border border-gray-300 rounded-lg px-4 py-2" 
+                           value="{{ current_date.strftime('%Y-%m-%d') }}">
+                </div>
+
+                <!-- Project Filter -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Specific Project</label>
+                    <select name="project_id" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                        <option value="">All Projects</option>
+                        {% for project in projects %}
+                        <option value="{{ project.id }}">{{ project.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <!-- Additional Options -->
+            <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-3">Include Sections</label>
+                    <div class="space-y-2">
+                        <label class="flex items-center">
+                            <input type="checkbox" name="include_summary" class="rounded border-gray-300" checked>
+                            <span class="ml-2 text-sm text-gray-600">Executive Summary</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="include_charts" class="rounded border-gray-300" checked>
+                            <span class="ml-2 text-sm text-gray-600">Charts and Graphs</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="include_details" class="rounded border-gray-300" checked>
+                            <span class="ml-2 text-sm text-gray-600">Detailed Data</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="include_recommendations" class="rounded border-gray-300">
+                            <span class="ml-2 text-sm text-gray-600">Recommendations</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-3">Report Format</label>
+                    <div class="space-y-2">
+                        <label class="flex items-center">
+                            <input type="radio" name="format" value="html" class="border-gray-300" checked>
+                            <span class="ml-2 text-sm text-gray-600">HTML (Web View)</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="format" value="pdf" class="border-gray-300">
+                            <span class="ml-2 text-sm text-gray-600">PDF (Download)</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="format" value="excel" class="border-gray-300">
+                            <span class="ml-2 text-sm text-gray-600">Excel (Spreadsheet)</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Generate Button -->
+            <div class="mt-8 flex justify-end">
+                <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-3 rounded-lg">
+                    <i class="fas fa-cog mr-2"></i>Generate Custom Report
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Recent Reports -->
+    <div class="mt-12 bg-white rounded-xl shadow-lg">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h3 class="text-lg font-semibold text-gray-900">Recent Reports</h3>
+        </div>
+        
+        <div class="p-6">
+            <div class="space-y-4">
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                    <div class="flex items-center space-x-4">
+                        <div class="bg-blue-100 p-2 rounded-full">
+                            <i class="fas fa-file-alt text-blue-600"></i>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-900">Department Summary - {{ current_date.strftime('%B %Y') }}</p>
+                            <p class="text-sm text-gray-500">Generated {{ (current_date - timedelta(days=2)).strftime('%d %b %Y') }}</p>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm">
+                            <i class="fas fa-eye mr-1"></i>View
+                        </button>
+                        <button class="bg-gray-600 hover:bg-gray-700 text-white px-3 py-1 rounded text-sm">
+                            <i class="fas fa-download mr-1"></i>Download
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                    <div class="flex items-center space-x-4">
+                        <div class="bg-green-100 p-2 rounded-full">
+                            <i class="fas fa-chart-bar text-green-600"></i>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-900">Budget Analysis - Q3 2025</p>
+                            <p class="text-sm text-gray-500">Generated {{ (current_date - timedelta(days=7)).strftime('%d %b %Y') }}</p>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm">
+                            <i class="fas fa-eye mr-1"></i>View
+                        </button>
+                        <button class="bg-gray-600 hover:bg-gray-700 text-white px-3 py-1 rounded text-sm">
+                            <i class="fas fa-download mr-1"></i>Download
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                    <div class="flex items-center space-x-4">
+                        <div class="bg-purple-100 p-2 rounded-full">
+                            <i class="fas fa-calendar-alt text-purple-600"></i>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-900">Activity Report - August 2025</p>
+                            <p class="text-sm text-gray-500">Generated {{ (current_date - timedelta(days=14)).strftime('%d %b %Y') }}</p>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm">
+                            <i class="fas fa-eye mr-1"></i>View
+                        </button>
+                        <button class="bg-gray-600 hover:bg-gray-700 text-white px-3 py-1 rounded text-sm">
+                            <i class="fas fa-download mr-1"></i>Download
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Report Generation Functions
+function generateReport(type = 'department') {
+    // Show loading state
+    const button = event.target;
+    const originalText = button.innerHTML;
+    button.innerHTML = 'Generating...';
+    button.disabled = true;
+
+    // Generate report URL
+    const reportUrl = `/department-admin/reports/${type}`;
+    
+    // Open report in new tab
+    const reportWindow = window.open(reportUrl, '_blank');
+    
+    // Reset button after a delay
+    setTimeout(() => {
+        button.innerHTML = originalText;
+        button.disabled = false;
+    }, 2000);
+
+    // Check if window was blocked
+    if (!reportWindow || reportWindow.closed || typeof reportWindow.closed == 'undefined') {
+        alert('Please allow pop-ups for this site to view reports.');
+        button.innerHTML = originalText;
+        button.disabled = false;
+    }
+}
+
+// Custom Report Form Submission
+document.getElementById('customReportForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const params = new URLSearchParams();
+    
+    // Build query parameters
+    for (let [key, value] of formData.entries()) {
+        if (value && value !== '') {
+            params.append(key, value);
+        }
+    }
+    
+    // Handle checkboxes
+    const checkboxes = this.querySelectorAll('input[type="checkbox"]:checked');
+    checkboxes.forEach(cb => {
+        params.append(cb.name, 'true');
+    });
+    
+    // Generate custom report URL
+    const reportUrl = `/department-admin/reports/custom?${params.toString()}`;
+    
+    // Show loading state
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = 'Generating Custom Report...';
+    submitBtn.disabled = true;
+    
+    // Open report
+    const reportWindow = window.open(reportUrl, '_blank');
+    
+    // Reset button
+    setTimeout(() => {
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+    }, 3000);
+
+    if (!reportWindow || reportWindow.closed || typeof reportWindow.closed == 'undefined') {
+        alert('Please allow pop-ups for this site to view reports.');
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+    }
+});
+
+// Auto-update end date when start date changes
+document.querySelector('input[name="start_date"]').addEventListener('change', function() {
+    const startDate = new Date(this.value);
+    const endDateInput = document.querySelector('input[name="end_date"]');
+    const currentEndDate = new Date(endDateInput.value);
+    
+    // If end date is before start date, update it
+    if (currentEndDate < startDate) {
+        const newEndDate = new Date(startDate);
+        newEndDate.setDate(newEndDate.getDate() + 30); // Add 30 days
+        endDateInput.value = newEndDate.toISOString().split('T')[0];
+    }
+});
+</script>
+{% endblock %}

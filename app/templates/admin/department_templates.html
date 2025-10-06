@@ -1,0 +1,450 @@
+{% extends "base.html" %}
+{% block title %}Department Templates - District Management System{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
+    <!-- Header -->
+    <div class="bg-white/80 backdrop-blur-lg border-b border-gray-200/50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900 flex items-center">
+                        <i class="fas fa-layer-group mr-3 text-purple-600"></i>
+                        Department Templates Management
+                    </h1>
+                    <p class="text-gray-600 mt-1">Manage standard department structures for new districts</p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="createTemplate()" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg transition-colors">
+                        <i class="fas fa-plus mr-2"></i>Create Template
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mx-auto px-6 py-8">
+        <!-- Templates Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Standard Government Departments Template -->
+            <div class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl border border-white/20 p-6 hover:shadow-2xl transition-all duration-300">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-12 h-12 bg-gradient-to-r from-purple-600 to-pink-600 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-building text-white text-xl"></i>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button onclick="editTemplate('standard')" class="text-gray-500 hover:text-blue-600 transition-colors">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="duplicateTemplate('standard')" class="text-gray-500 hover:text-green-600 transition-colors">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">Standard Government Departments</h3>
+                <p class="text-gray-600 text-sm mb-4">Basic template with essential government departments for district administration</p>
+                
+                <div class="space-y-2 mb-4">
+                    <div class="flex items-center text-sm text-gray-700">
+                        <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                        Revenue Department
+                    </div>
+                    <div class="flex items-center text-sm text-gray-700">
+                        <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                        Health Department
+                    </div>
+                    <div class="flex items-center text-sm text-gray-700">
+                        <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                        Education Department
+                    </div>
+                    <div class="flex items-center text-sm text-gray-700">
+                        <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                        Public Works Department
+                    </div>
+                    <div class="text-sm text-gray-500">+3 more departments</div>
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-green-600 bg-green-100 px-2 py-1 rounded-full font-medium">Active</span>
+                    <button onclick="applyTemplate('standard')" class="bg-purple-600 hover:bg-purple-700 text-white px-3 py-1 rounded-lg text-sm transition-colors">
+                        Apply Template
+                    </button>
+                </div>
+            </div>
+
+            <!-- Urban District Template -->
+            <div class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl border border-white/20 p-6 hover:shadow-2xl transition-all duration-300">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-12 h-12 bg-gradient-to-r from-blue-600 to-cyan-600 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-city text-white text-xl"></i>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button onclick="editTemplate('urban')" class="text-gray-500 hover:text-blue-600 transition-colors">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="duplicateTemplate('urban')" class="text-gray-500 hover:text-green-600 transition-colors">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">Urban District Template</h3>
+                <p class="text-gray-600 text-sm mb-4">Enhanced template for urban districts with additional specialized departments</p>
+                
+                <div class="space-y-2 mb-4">
+                    <div class="flex items-center text-sm text-gray-700">
+                        <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                        Municipal Corporation
+                    </div>
+                    <div class="flex items-center text-sm text-gray-700">
+                        <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                        Traffic Management
+                    </div>
+                    <div class="flex items-center text-sm text-gray-700">
+                        <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                        Waste Management
+                    </div>
+                    <div class="flex items-center text-sm text-gray-700">
+                        <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                        Urban Planning
+                    </div>
+                    <div class="text-sm text-gray-500">+8 more departments</div>
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-blue-600 bg-blue-100 px-2 py-1 rounded-full font-medium">Active</span>
+                    <button onclick="applyTemplate('urban')" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded-lg text-sm transition-colors">
+                        Apply Template
+                    </button>
+                </div>
+            </div>
+
+            <!-- Rural District Template -->
+            <div class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl border border-white/20 p-6 hover:shadow-2xl transition-all duration-300">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-12 h-12 bg-gradient-to-r from-green-600 to-emerald-600 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-tree text-white text-xl"></i>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button onclick="editTemplate('rural')" class="text-gray-500 hover:text-blue-600 transition-colors">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="duplicateTemplate('rural')" class="text-gray-500 hover:text-green-600 transition-colors">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">Rural District Template</h3>
+                <p class="text-gray-600 text-sm mb-4">Specialized template for rural districts focusing on agriculture and rural development</p>
+                
+                <div class="space-y-2 mb-4">
+                    <div class="flex items-center text-sm text-gray-700">
+                        <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                        Agriculture Department
+                    </div>
+                    <div class="flex items-center text-sm text-gray-700">
+                        <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                        Rural Development
+                    </div>
+                    <div class="flex items-center text-sm text-gray-700">
+                        <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                        Animal Husbandry
+                    </div>
+                    <div class="flex items-center text-sm text-gray-700">
+                        <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                        Forest Department
+                    </div>
+                    <div class="text-sm text-gray-500">+5 more departments</div>
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-green-600 bg-green-100 px-2 py-1 rounded-full font-medium">Active</span>
+                    <button onclick="applyTemplate('rural')" class="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded-lg text-sm transition-colors">
+                        Apply Template
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Template Statistics -->
+        <div class="mt-8 bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl border border-white/20 p-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                <i class="fas fa-chart-bar mr-2 text-blue-600"></i>Template Usage Statistics
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-purple-600">3</div>
+                    <div class="text-gray-600">Active Templates</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-blue-600">15</div>
+                    <div class="text-gray-600">Districts Using Templates</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-green-600">89%</div>
+                    <div class="text-gray-600">Template Adoption Rate</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-orange-600">2</div>
+                    <div class="text-gray-600">Custom Templates</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create/Edit Template Modal -->
+<div id="templateModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <!-- Backdrop -->
+        <div class="fixed inset-0 bg-gray-900 bg-opacity-50 backdrop-blur-sm transition-opacity"></div>
+
+        <!-- Modal panel -->
+        <div class="relative bg-white rounded-2xl shadow-2xl max-w-4xl w-full p-6 overflow-hidden transform transition-all">
+            <!-- Modal header -->
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-2xl font-bold text-gray-900 flex items-center">
+                    <i class="fas fa-layer-group mr-3 text-purple-600"></i>
+                    <span id="modalTitle">Create Department Template</span>
+                </h3>
+                <button type="button" onclick="closeModal()" class="text-gray-400 hover:text-gray-500 focus:outline-none">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Modal content -->
+            <form id="templateForm" class="space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Left column -->
+                    <div class="space-y-6">
+                        <div>
+                            <label for="templateName" class="block text-sm font-medium text-gray-700 mb-2">Template Name</label>
+                            <input type="text" id="templateName" name="templateName" required
+                                class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all"
+                                placeholder="Enter template name">
+                        </div>
+                        <div>
+                            <label for="templateDescription" class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                            <textarea id="templateDescription" name="templateDescription" rows="4"
+                                class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all resize-none"
+                                placeholder="Describe the purpose of this template"></textarea>
+                        </div>
+                        <div>
+                            <label for="templateType" class="block text-sm font-medium text-gray-700 mb-2">Template Type</label>
+                            <select id="templateType" name="templateType"
+                                class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all">
+                                <option value="standard">Standard</option>
+                                <option value="urban">Urban</option>
+                                <option value="rural">Rural</option>
+                                <option value="custom">Custom</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Right column -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Select Departments</label>
+                        <div id="departmentsList" class="bg-gray-50 rounded-lg border border-gray-200 p-4 h-[300px] overflow-y-auto space-y-3">
+                            <!-- Departments will be populated here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="flex items-center justify-end space-x-4 mt-6 pt-6 border-t">
+                    <button type="button" onclick="closeModal()"
+                        class="px-6 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                        class="px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors flex items-center">
+                        <i class="fas fa-save mr-2"></i>
+                        Save Template
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    const modal = document.getElementById('templateModal');
+    
+    function createTemplate() {
+        document.getElementById('templateForm').reset();
+        document.getElementById('modalTitle').textContent = 'Create Department Template';
+        loadAvailableDepartments();
+        openModal();
+    }
+
+    function editTemplate(templateId) {
+        document.getElementById('modalTitle').textContent = 'Edit Department Template';
+        loadTemplateData(templateId);
+        openModal();
+    }
+
+    function openModal() {
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+        modal.classList.add('hidden');
+        document.body.style.overflow = 'auto';
+    }
+
+    function duplicateTemplate(templateId) {
+        showConfirmDialog(
+            'Duplicate Template',
+            'Are you sure you want to create a copy of this template?',
+            () => {
+                // Logic to duplicate template
+                showNotification('Template duplicated successfully!', 'success');
+            }
+        );
+    }
+
+    function applyTemplate(templateId) {
+        showConfirmDialog(
+            'Apply Template',
+            'Apply this template to create departments in a new district?',
+            () => {
+                // Logic to apply template
+                showNotification('Template will be applied when setting up a new district.', 'success');
+            }
+        );
+    }
+
+    function loadAvailableDepartments() {
+        const departmentsList = document.getElementById('departmentsList');
+        const departments = [
+            { id: 'revenue', name: 'Revenue Department', icon: 'fa-money-bill-wave' },
+            { id: 'health', name: 'Health Department', icon: 'fa-hospital' },
+            { id: 'education', name: 'Education Department', icon: 'fa-graduation-cap' },
+            { id: 'public_works', name: 'Public Works Department', icon: 'fa-hard-hat' },
+            { id: 'police', name: 'Police Department', icon: 'fa-shield-alt' },
+            { id: 'agriculture', name: 'Agriculture Department', icon: 'fa-tractor' },
+            { id: 'municipal', name: 'Municipal Corporation', icon: 'fa-city' },
+            { id: 'traffic', name: 'Traffic Management', icon: 'fa-traffic-light' },
+            { id: 'waste', name: 'Waste Management', icon: 'fa-recycle' },
+            { id: 'urban', name: 'Urban Planning', icon: 'fa-building' },
+            { id: 'rural', name: 'Rural Development', icon: 'fa-home' },
+            { id: 'animal', name: 'Animal Husbandry', icon: 'fa-paw' },
+            { id: 'forest', name: 'Forest Department', icon: 'fa-tree' },
+            { id: 'social', name: 'Social Welfare', icon: 'fa-hands-helping' },
+            { id: 'women', name: 'Women and Child Development', icon: 'fa-child' }
+        ];
+
+        departmentsList.innerHTML = departments.map(dept => `
+            <div class="department-item flex items-center p-3 bg-white rounded-lg border border-gray-200 hover:border-purple-500 transition-colors cursor-pointer">
+                <input type="checkbox" id="dept_${dept.id}" name="departments[]" value="${dept.name}"
+                    class="w-5 h-5 text-purple-600 rounded border-gray-300 focus:ring-purple-500 cursor-pointer">
+                <label for="dept_${dept.id}" class="flex items-center ml-3 cursor-pointer flex-1">
+                    <i class="fas ${dept.icon} text-gray-500 mr-3"></i>
+                    <span class="text-sm text-gray-700">${dept.name}</span>
+                </label>
+            </div>
+        `).join('');
+
+        // Add click event to the entire department item
+        const items = departmentsList.querySelectorAll('.department-item');
+        items.forEach(item => {
+            item.addEventListener('click', (e) => {
+                if (e.target.tagName !== 'INPUT') {
+                    const checkbox = item.querySelector('input[type="checkbox"]');
+                    checkbox.checked = !checkbox.checked;
+                }
+            });
+        });
+    }
+
+    function loadTemplateData(templateId) {
+        loadAvailableDepartments();
+        // Simulate loading template data
+        const templates = {
+            standard: {
+                name: 'Standard Government Departments',
+                description: 'Basic template with essential government departments for district administration',
+                type: 'standard',
+                departments: ['Revenue Department', 'Health Department', 'Education Department', 'Public Works Department']
+            },
+            urban: {
+                name: 'Urban District Template',
+                description: 'Enhanced template for urban districts with additional specialized departments',
+                type: 'urban',
+                departments: ['Municipal Corporation', 'Traffic Management', 'Waste Management', 'Urban Planning']
+            },
+            rural: {
+                name: 'Rural District Template',
+                description: 'Specialized template for rural districts focusing on agriculture and rural development',
+                type: 'rural',
+                departments: ['Agriculture Department', 'Rural Development', 'Animal Husbandry', 'Forest Department']
+            }
+        };
+
+        const template = templates[templateId];
+        if (template) {
+            document.getElementById('templateName').value = template.name;
+            document.getElementById('templateDescription').value = template.description;
+            document.getElementById('templateType').value = template.type;
+
+            // Check corresponding departments
+            template.departments.forEach(dept => {
+                const checkbox = document.querySelector(`input[value="${dept}"]`);
+                if (checkbox) checkbox.checked = true;
+            });
+        }
+    }
+
+    function showNotification(message, type = 'success') {
+        const notification = document.createElement('div');
+        notification.className = `fixed bottom-4 right-4 px-6 py-3 rounded-lg text-white ${
+            type === 'success' ? 'bg-green-600' : 'bg-red-600'
+        } shadow-lg z-50 transform transition-all duration-300 translate-y-0`;
+        notification.innerHTML = message;
+        document.body.appendChild(notification);
+
+        setTimeout(() => {
+            notification.classList.add('translate-y-full', 'opacity-0');
+            setTimeout(() => notification.remove(), 300);
+        }, 3000);
+    }
+
+    function showConfirmDialog(title, message, onConfirm) {
+        const dialog = document.createElement('div');
+        dialog.className = 'fixed inset-0 z-50 flex items-center justify-center p-4';
+        dialog.innerHTML = `
+            <div class="fixed inset-0 bg-gray-900 bg-opacity-50 backdrop-blur-sm"></div>
+            <div class="relative bg-white rounded-lg shadow-xl max-w-md w-full p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">${title}</h3>
+                <p class="text-gray-600 mb-6">${message}</p>
+                <div class="flex justify-end space-x-4">
+                    <button class="px-4 py-2 text-gray-600 hover:text-gray-700" onclick="this.closest('.z-50').remove()">Cancel</button>
+                    <button class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700" onclick="this.closest('.z-50').remove(); (${onConfirm})();">Confirm</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(dialog);
+    }
+
+    // Form submission
+    document.getElementById('templateForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const formData = {
+            name: document.getElementById('templateName').value,
+            description: document.getElementById('templateDescription').value,
+            type: document.getElementById('templateType').value,
+            departments: Array.from(document.querySelectorAll('#departmentsList input:checked')).map(cb => cb.value)
+        };
+
+        if (!formData.name || formData.departments.length === 0) {
+            showNotification('Please provide template name and select at least one department.', 'error');
+            return;
+        }
+
+        // Save template logic here
+        console.log('Saving template:', formData);
+        showNotification('Template saved successfully!');
+        closeModal();
+    });
+</script>
+{% endblock %}

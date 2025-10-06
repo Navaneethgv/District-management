@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Add New Project{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-8">
+    <div class="container mx-auto px-4">
+        <div class="max-w-4xl mx-auto">
+            <div class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl border border-white/20 overflow-hidden">
+                <div class="bg-gradient-to-r from-blue-600 to-indigo-600 px-8 py-6">
+                    <h1 class="text-2xl font-bold text-white flex items-center">
+                        <i class="fas fa-plus-circle mr-3"></i>Add New Project
+                    </h1>
+                </div>
+                
+                <div class="p-8">
+                    <form method="POST" class="space-y-6">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <!-- Basic Information -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label for="name" class="block text-sm font-semibold text-gray-700">
+                                    Project Name <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" id="name" name="name" required
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-white/50 backdrop-blur-sm">
+                            </div>
+                            <div class="space-y-2">
+                                <label for="department_id" class="block text-sm font-semibold text-gray-700">
+                                    Department <span class="text-red-500">*</span>
+                                </label>
+                                <select id="department_id" name="department_id" required
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-white/50 backdrop-blur-sm">
+                                    <option value="">Select Department</option>
+                                    {% for dept in departments %}
+                                    <option value="{{ dept.id }}">{{ dept.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Date Information -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label for="start_date" class="block text-sm font-semibold text-gray-700">
+                                    Start Date <span class="text-red-500">*</span>
+                                </label>
+                                <input type="date" id="start_date" name="start_date" required
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-white/50 backdrop-blur-sm">
+                            </div>
+                            <div class="space-y-2">
+                                <label for="target_end_date" class="block text-sm font-semibold text-gray-700">
+                                    Target End Date <span class="text-red-500">*</span>
+                                </label>
+                                <input type="date" id="target_end_date" name="target_end_date" required
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-white/50 backdrop-blur-sm">
+                            </div>
+                        </div>
+
+                        <!-- Budget and Status -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label for="budget_allocated" class="block text-sm font-semibold text-gray-700">
+                                    Budget Allocated <span class="text-red-500">*</span>
+                                </label>
+                                <div class="relative">
+                                    <span class="absolute left-4 top-3 text-gray-500 font-medium">₹</span>
+                                    <input type="number" id="budget_allocated" name="budget_allocated" step="0.01" min="0" required
+                                           class="w-full pl-8 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-white/50 backdrop-blur-sm">
+                                </div>
+                            </div>
+                            <div class="space-y-2">
+                                <label for="status" class="block text-sm font-semibold text-gray-700">
+                                    Status <span class="text-red-500">*</span>
+                                </label>
+                                <select id="status" name="status" required
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-white/50 backdrop-blur-sm">
+                                    <option value="Not Started">Not Started</option>
+                                    <option value="In Progress">In Progress</option>
+                                    <option value="Blocked">Blocked</option>
+                                    <option value="Completed">Completed</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="space-y-2">
+                            <label for="description" class="block text-sm font-semibold text-gray-700">
+                                Project Description
+                            </label>
+                            <textarea id="description" name="description" rows="4" 
+                                      placeholder="Brief description of the project..."
+                                      class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-white/50 backdrop-blur-sm resize-none"></textarea>
+                        </div>
+
+                        <!-- Progress -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label for="progress_percentage" class="block text-sm font-semibold text-gray-700">
+                                    Progress Percentage
+                                </label>
+                                <div class="relative">
+                                    <input type="number" id="progress_percentage" name="progress_percentage" 
+                                           min="0" max="100" step="0.1" value="0"
+                                           class="w-full px-4 pr-8 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-white/50 backdrop-blur-sm">
+                                    <span class="absolute right-4 top-3 text-gray-500 font-medium">%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Location Information -->
+                        <div class="bg-gray-50 rounded-xl p-6 space-y-4">
+                            <h3 class="text-lg font-semibold text-gray-800 flex items-center">
+                                <i class="fas fa-map-marker-alt mr-2 text-blue-600"></i>
+                                Location Information (Optional)
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="space-y-2">
+                                    <label for="latitude" class="block text-sm font-semibold text-gray-700">
+                                        Latitude
+                                    </label>
+                                    <input type="number" id="latitude" name="latitude" step="any" 
+                                           placeholder="e.g., 28.7041"
+                                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-white/50 backdrop-blur-sm">
+                                    <p class="text-xs text-gray-500">Enter decimal degrees (e.g., 28.7041)</p>
+                                </div>
+                                <div class="space-y-2">
+                                    <label for="longitude" class="block text-sm font-semibold text-gray-700">
+                                        Longitude
+                                    </label>
+                                    <input type="number" id="longitude" name="longitude" step="any" 
+                                           placeholder="e.g., 77.1025"
+                                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-white/50 backdrop-blur-sm">
+                                    <p class="text-xs text-gray-500">Enter decimal degrees (e.g., 77.1025)</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="flex flex-col sm:flex-row gap-4 justify-between pt-6">
+                            <a href="{{ url_for('projects.index') }}" 
+                               class="inline-flex items-center justify-center px-6 py-3 border border-gray-300 rounded-lg text-gray-700 bg-white hover:bg-gray-50 focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition-all duration-200 font-medium">
+                                <i class="fas fa-arrow-left mr-2"></i>Back to Projects
+                            </a>
+                            <button type="submit" 
+                                    class="inline-flex items-center justify-center px-8 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg hover:from-blue-700 hover:to-indigo-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200 font-semibold shadow-lg">
+                                <i class="fas fa-save mr-2"></i>Create Project
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Set minimum date to today for start date
+document.getElementById('start_date').min = new Date().toISOString().split('T')[0];
+
+// Update target end date minimum when start date changes
+document.getElementById('start_date').addEventListener('change', function() {
+    document.getElementById('target_end_date').min = this.value;
+});
+
+// Auto-hide department selection if user has only one department
+document.addEventListener('DOMContentLoaded', function() {
+    const deptSelect = document.getElementById('department_id');
+    if (deptSelect.options.length === 2) { // Only default + one option
+        deptSelect.selectedIndex = 1;
+        deptSelect.closest('.space-y-2').style.display = 'none';
+    }
+});
+</script>
+{% endblock %}

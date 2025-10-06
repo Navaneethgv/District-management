@@ -1,0 +1,11 @@
+Dear {{ user.username }},
+
+Welcome to the District Administration Dashboard! Your account has been created with the following credentials:
+
+Username: {{ user.username }}
+Password: {{ password }}
+
+Please log in at [Login URL] and change your password immediately.
+
+Best regards,
+District Administration Team

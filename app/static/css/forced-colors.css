@@ -1,0 +1,53 @@
+@media (forced-colors: active) {
+    /* Form elements */
+    input, textarea, select {
+        border: 1px solid CanvasText;
+    }
+
+    /* Buttons */
+    button, .btn, [type='button'], [type='submit'], [type='reset'] {
+        border: 1px solid ButtonText;
+        background-color: ButtonFace;
+        color: ButtonText;
+    }
+
+    /* Links */
+    a {
+        color: LinkText;
+    }
+
+    a:hover {
+        color: LinkText;
+    }
+
+    /* Progress bars and status indicators */
+    .bg-primary, .bg-blue-500, .bg-blue-700, .bg-green-500, .bg-yellow-500, .bg-red-500 {
+        background-color: Highlight;
+        forced-color-adjust: none;
+    }
+
+    /* Text colors */
+    .text-gray-900, .text-gray-800, .text-gray-700 {
+        color: CanvasText;
+    }
+
+    /* Borders */
+    .border, .border-gray-300 {
+        border-color: CanvasText;
+    }
+
+    /* Backgrounds */
+    .bg-white {
+        background-color: Canvas;
+    }
+
+    .bg-gray-100 {
+        background-color: Canvas;
+    }
+
+    /* Focus states */
+    *:focus {
+        outline: 2px solid Highlight;
+        outline-offset: 2px;
+    }
+}

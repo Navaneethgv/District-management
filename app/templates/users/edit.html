@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="sm:flex sm:items-center">
+        <div class="sm:flex-auto">
+            <h1 class="text-2xl font-semibold text-gray-900">Edit User</h1>
+            <p class="mt-2 text-sm text-gray-700">
+                Edit user account details
+            </p>
+        </div>
+    </div>
+
+    <div class="mt-8 max-w-md">
+        <form method="POST" class="space-y-6">
+            {{ form.csrf_token }}
+            
+            <div>
+                {{ form.username.label(class="block text-sm font-medium text-gray-700") }}
+                <div class="mt-1">
+                    {{ form.username(class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 rounded-md") }}
+                </div>
+                {% if form.username.errors %}
+                <div class="mt-1 text-sm text-red-600">
+                    {% for error in form.username.errors %}
+                    <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <div>
+                {{ form.email.label(class="block text-sm font-medium text-gray-700") }}
+                <div class="mt-1">
+                    {{ form.email(class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 rounded-md") }}
+                </div>
+                {% if form.email.errors %}
+                <div class="mt-1 text-sm text-red-600">
+                    {% for error in form.email.errors %}
+                    <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <div>
+                {{ form.password.label(class="block text-sm font-medium text-gray-700") }}
+                <div class="mt-1">
+                    {{ form.password(class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 rounded-md",
+                                   placeholder="Leave blank to keep current password") }}
+                </div>
+                {% if form.password.errors %}
+                <div class="mt-1 text-sm text-red-600">
+                    {% for error in form.password.errors %}
+                    <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <div>
+                {{ form.confirm_password.label(class="block text-sm font-medium text-gray-700") }}
+                <div class="mt-1">
+                    {{ form.confirm_password(class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 rounded-md",
+                                           placeholder="Leave blank to keep current password") }}
+                </div>
+                {% if form.confirm_password.errors %}
+                <div class="mt-1 text-sm text-red-600">
+                    {% for error in form.confirm_password.errors %}
+                    <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <div>
+                {{ form.department_id.label(class="block text-sm font-medium text-gray-700") }}
+                <div class="mt-1">
+                    {{ form.department_id(class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 rounded-md") }}
+                </div>
+                {% if form.department_id.errors %}
+                <div class="mt-1 text-sm text-red-600">
+                    {% for error in form.department_id.errors %}
+                    <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            {% if current_user.role == 'super_admin' %}
+            <div>
+                {{ form.role.label(class="block text-sm font-medium text-gray-700") }}
+                <div class="mt-1">
+                    {{ form.role(class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 rounded-md") }}
+                </div>
+                {% if form.role.errors %}
+                <div class="mt-1 text-sm text-red-600">
+                    {% for error in form.role.errors %}
+                    <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <div class="flex items-center justify-end space-x-4">
+                <a href="{{ url_for('users.list_users') }}"
+                   class="inline-flex justify-center py-2 px-4 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                    Cancel
+                </a>
+                {{ form.submit(class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary hover:bg-blue-700",
+                             value="Update User") }}
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

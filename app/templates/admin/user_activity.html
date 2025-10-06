@@ -1,0 +1,302 @@
+{% extends "base.html" %}
+{% block title %}User Activity - District Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="card-title">
+                        <i class="fas fa-user-clock"></i>
+                        Recent User Activity
+                    </h3>
+                    <div>
+                        <span class="badge badge-info" id="activity-count">{{ recent_activity|length }} Activities</span>
+                        <button class="btn btn-sm btn-outline-primary" onclick="refreshActivity()">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover" id="activity-table">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>User</th>
+                                    <th>Action</th>
+                                    <th>Details</th>
+                                    <th>IP Address</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="activity-tbody">
+                                {% if recent_activity %}
+                                    {% for activity in recent_activity %}
+                                    <tr>
+                                        <td>
+                                            <span class="text-muted">
+                                                {{ activity.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {% if activity.user %}
+                                            <div class="d-flex align-items-center">
+                                                <div class="avatar-sm me-2">
+                                                    <span class="badge badge-circle badge-primary">
+                                                        {{ activity.user.first_name[0] if activity.user.first_name else 'U' }}{{ activity.user.last_name[0] if activity.user.last_name else '' }}
+                                                    </span>
+                                                </div>
+                                                <div>
+                                                    <strong>{{ activity.user.first_name }} {{ activity.user.last_name }}</strong>
+                                                    <br>
+                                                    <small class="text-muted">{{ activity.user.email }}</small>
+                                                </div>
+                                            </div>
+                                            {% else %}
+                                            <span class="text-muted">System</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span class="badge badge-{{ 'success' if 'login' in activity.action.lower() else 'info' if 'view' in activity.action.lower() else 'warning' if 'update' in activity.action.lower() else 'danger' if 'delete' in activity.action.lower() else 'primary' }}">
+                                                {{ activity.action }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="text-truncate" style="max-width: 200px;" title="{{ activity.details }}">
+                                                {{ activity.details[:50] }}{% if activity.details|length > 50 %}...{% endif %}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <code class="text-muted">{{ activity.ip_address or 'N/A' }}</code>
+                                        </td>
+                                        <td>
+                                            {% set time_diff = (moment().utc() - activity.timestamp).total_seconds() %}
+                                            {% if time_diff < 300 %}
+                                                <span class="badge badge-success">Recent</span>
+                                            {% elif time_diff < 3600 %}
+                                                <span class="badge badge-info">1h ago</span>
+                                            {% elif time_diff < 86400 %}
+                                                <span class="badge badge-warning">{{ (time_diff / 3600) | round }}h ago</span>
+                                            {% else %}
+                                                <span class="badge badge-secondary">{{ (time_diff / 86400) | round }}d ago</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted">
+                                            <div class="py-4">
+                                                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                                                <p>No recent activity found.</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <small class="text-muted">
+                                Showing recent {{ recent_activity|length }} activities
+                            </small>
+                        </div>
+                        <div class="col-sm-6 text-right">
+                            <small class="text-muted">
+                                Last updated: <span id="last-updated">{{ moment().format('YYYY-MM-DD HH:mm:ss') }}</span>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Activity Details Modal -->
+    <div class="modal fade" id="activityModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Activity Details</h5>
+                    <button type="button" class="close" data-dismiss="modal">
+                        <span>&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body" id="activity-details">
+                    <!-- Activity details will be loaded here -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.avatar-sm {
+    width: 32px;
+    height: 32px;
+}
+
+.badge-circle {
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+}
+
+.table-responsive {
+    max-height: 600px;
+    overflow-y: auto;
+}
+
+.text-truncate {
+    display: inline-block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Real-time update animation */
+.activity-updated {
+    background-color: rgba(40, 167, 69, 0.1);
+    transition: background-color 0.3s ease;
+}
+
+.loading-spinner {
+    display: none;
+}
+
+.loading .loading-spinner {
+    display: inline-block;
+}
+</style>
+
+<script>
+function refreshActivity() {
+    const button = document.querySelector('button[onclick="refreshActivity()"]');
+    const originalText = button.innerHTML;
+    
+    // Show loading state
+    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...';
+    button.disabled = true;
+    
+    // Fetch updated activity data
+    fetch('/api/dashboard/activities')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                updateActivityTable(data.activities);
+                document.getElementById('last-updated').textContent = new Date().toLocaleString();
+                document.getElementById('activity-count').textContent = data.activities.length + ' Activities';
+                
+                // Add visual feedback
+                document.getElementById('activity-tbody').classList.add('activity-updated');
+                setTimeout(() => {
+                    document.getElementById('activity-tbody').classList.remove('activity-updated');
+                }, 1000);
+            }
+        })
+        .catch(error => {
+            console.error('Error refreshing activity:', error);
+            alert('Error refreshing activity data');
+        })
+        .finally(() => {
+            // Restore button state
+            button.innerHTML = originalText;
+            button.disabled = false;
+        });
+}
+
+function updateActivityTable(activities) {
+    const tbody = document.getElementById('activity-tbody');
+    
+    if (activities.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" class="text-center text-muted">
+                    <div class="py-4">
+                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                        <p>No recent activity found.</p>
+                    </div>
+                </td>
+            </tr>
+        `;
+        return;
+    }
+    
+    tbody.innerHTML = activities.map(activity => `
+        <tr>
+            <td>
+                <span class="text-muted">${activity.timestamp}</span>
+            </td>
+            <td>
+                ${activity.user ? `
+                    <div class="d-flex align-items-center">
+                        <div class="avatar-sm me-2">
+                            <span class="badge badge-circle badge-primary">
+                                ${activity.user.substring(0, 2).toUpperCase()}
+                            </span>
+                        </div>
+                        <div>
+                            <strong>${activity.user}</strong>
+                            <br>
+                            <small class="text-muted">${activity.email || ''}</small>
+                        </div>
+                    </div>
+                ` : '<span class="text-muted">System</span>'}
+            </td>
+            <td>
+                <span class="badge badge-${getBadgeClass(activity.action)}">${activity.action}</span>
+            </td>
+            <td>
+                <span class="text-truncate" style="max-width: 200px;" title="${activity.details}">
+                    ${activity.details.length > 50 ? activity.details.substring(0, 50) + '...' : activity.details}
+                </span>
+            </td>
+            <td>
+                <code class="text-muted">${activity.ip_address || 'N/A'}</code>
+            </td>
+            <td>
+                <span class="badge badge-success">Recent</span>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function getBadgeClass(action) {
+    const actionLower = action.toLowerCase();
+    if (actionLower.includes('login')) return 'success';
+    if (actionLower.includes('view')) return 'info';
+    if (actionLower.includes('update')) return 'warning';
+    if (actionLower.includes('delete')) return 'danger';
+    return 'primary';
+}
+
+// Auto-refresh every 30 seconds
+setInterval(refreshActivity, 30000);
+
+// Row click handler for showing details
+document.addEventListener('click', function(e) {
+    const row = e.target.closest('tr');
+    if (row && row.dataset.activityId) {
+        showActivityDetails(row.dataset.activityId);
+    }
+});
+
+function showActivityDetails(activityId) {
+    // This would fetch detailed activity information
+    // For now, just show the modal
+    $('#activityModal').modal('show');
+}
+</script>
+{% endblock %}

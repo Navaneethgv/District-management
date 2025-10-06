@@ -1,0 +1,11 @@
+{
+  "name": "district-dashboard",
+  "version": "1.0.0",
+  "description": "District Administration Dashboard",
+  "scripts": {
+    "build-css": "tailwindcss -i ./app/static/src/main.css -o ./app/static/css/main.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.3.3"
+  }
+}

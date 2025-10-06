@@ -1,0 +1,306 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .department-detail {
+        padding: 2rem 1rem;
+    }
+
+    .page-header {
+        margin-bottom: 2rem;
+    }
+
+    .page-title {
+        font-size: 1.875rem;
+        font-weight: 600;
+        color: var(--text-main);
+    }
+
+    .page-subtitle {
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+        margin-top: 0.5rem;
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .section-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--text-main);
+    }
+
+    .section-subtitle {
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+
+    .info-section {
+        background: white;
+        border-radius: 1rem;
+        padding: 1.5rem;
+        margin-top: 2rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .info-item {
+        padding: 1rem;
+        border-radius: 0.5rem;
+        background: var(--bg-secondary);
+    }
+
+    .info-label {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        margin-bottom: 0.5rem;
+    }
+
+    .info-value {
+        font-size: 1rem;
+        color: var(--text-main);
+    }
+
+    .table-container {
+        margin-top: 1rem;
+        border-radius: 0.5rem;
+        overflow: auto;
+    }
+
+    .progress-bar {
+        width: 100%;
+        height: 0.5rem;
+        background: var(--bg-secondary);
+        border-radius: 9999px;
+        overflow: hidden;
+    }
+
+    .progress-value {
+        height: 100%;
+        width: var(--progress);
+        background: var(--primary-color);
+        border-radius: 9999px;
+        transition: width 0.3s ease;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+
+    .status-badge.completed {
+        background: var(--success-light);
+        color: var(--success-dark);
+    }
+
+    .status-badge.in-progress {
+        background: var(--primary-light);
+        color: var(--primary-dark);
+    }
+
+    .status-badge.pending {
+        background: var(--warning-light);
+        color: var(--warning-dark);
+    }
+</style>
+
+<div class="container department-detail">
+    <div class="page-header">
+        <h1 class="page-title">{{ department.name }}</h1>
+        <p class="page-subtitle">Department details and overview</p>
+    </div>
+
+    <div class="info-section">
+        <h2 class="section-title">Department Information</h2>
+        <div class="info-grid">
+                    <div class="info-item">
+                        <h3 class="info-label">Department Head</h3>
+                        <p class="info-value">{% if department.head_name %}{{ department.head_name }}{% else %}Not assigned{% endif %}</p>
+                    </div>
+                    <div class="info-item">
+                        <h3 class="info-label">Contact Email</h3>
+                        <p class="info-value">{% if department.email %}{{ department.email }}{% else %}Not available{% endif %}</p>
+                    </div>
+                    <div class="info-item">
+                        <h3 class="info-label">Total Projects</h3>
+                        <p class="info-value">{{ projects|length }}</p>
+                    </div>
+                    </div>
+                    <div class="sm:col-span-1">
+                        <dt class="text-sm font-medium text-gray-500">
+                            Staff Members
+                        </dt>
+                        <dd class="mt-1 text-sm text-gray-900">
+                            {{ staff|length }}
+                        </dd>
+                    </div>
+                    {% if department.description %}
+                    <div class="sm:col-span-2">
+                        <dt class="text-sm font-medium text-gray-500">
+                            Description
+                        </dt>
+                        <dd class="mt-1 text-sm text-gray-900">
+                            {{ department.description }}
+                        </dd>
+                    </div>
+                    {% endif %}
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <!-- Staff List -->
+    <div class="info-section">
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">Staff Members</h2>
+                <p class="section-subtitle">
+                    List of all staff members in the department
+                </p>
+            </div>
+            {% if current_user.role in ['super_admin', 'district_admin', 'department_admin'] %}
+            <div>
+                <a href="{{ url_for('users.create_user') }}" class="btn btn-primary">
+                    Add Staff Member
+                </a>
+            </div>
+            {% endif %}
+        </div>
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Role</th>
+                        <th>Email</th>
+                        <th><span class="sr-only">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                                {% for user in staff %}
+                                <tr>
+                                    <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                                        {{ user.username }}
+                                    </td>
+                                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                        {{ user.role|replace('_', ' ')|title }}
+                                    </td>
+                                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                        {{ user.email }}
+                                    </td>
+                                    <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
+                                        {% if current_user and (current_user.role in ['super_admin', 'district_admin'] or
+                                              (current_user.role == 'department_admin' and current_user.id != user.id)) %}
+                                        <a href="{{ url_for('users.edit_user', id=user.id) }}"
+                                           class="text-primary hover:text-blue-900">
+                                            Edit
+                                        </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="4" class="px-3 py-4 text-sm text-gray-500 text-center">
+                                        No staff members found
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Project List -->
+    <div class="info-section">
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">Projects</h2>
+                <p class="section-subtitle">
+                    List of all projects under this department
+                </p>
+            </div>
+            {% if current_user.role in ['super_admin', 'district_admin', 'department_admin'] %}
+            <div>
+                <a href="{{ url_for('projects.create') }}" class="btn btn-primary">
+                    Add Project
+                </a>
+            </div>
+            {% endif %}
+        </div>
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Project Name</th>
+                        <th>Status</th>
+                        <th>Progress</th>
+                        <th>Documents</th>
+                        <th><span class="sr-only">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                                {% for project in projects %}
+                                <tr>
+                                    <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                                        {{ project.name }}
+                                    </td>
+                                    <td>
+                                        <span class="status-badge {% if project.status == 'completed' %}completed
+                                              {% elif project.status == 'in_progress' %}in-progress
+                                              {% else %}pending{% endif %}">
+                                            {{ project.status|replace('_', ' ')|title }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="flex items-center gap-2">
+                                            {% set progress = project.progress if project.progress is defined else 0 %}
+                                            <div class="progress-bar">
+                                                <div class="progress-value" style="--progress: {{ progress }}%"></div>
+                                            </div>
+                                            <span class="text-sm">{{ progress }}%</span>
+                                        </div>
+                                    </td>
+                                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                        {{ project.documents|length }}
+                                    </td>
+                                    <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
+                                        <a href="{{ url_for('projects.view', id=project.id) }}"
+                                           class="text-primary hover:text-blue-900">
+                                            View
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="5" class="px-3 py-4 text-sm text-gray-500 text-center">
+                                        No projects found
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

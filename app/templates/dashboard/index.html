@@ -1,0 +1,1210 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - {{ user_info.name }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Modern Dashboard Header -->
+    <div class="dashboard-header">
+        <div class="welcome-section">
+            <div class="welcome-content">
+                <h1 class="welcome-title">
+                    <i class="fas fa-landmark"></i>
+                    District Collector Dashboard
+                </h1>
+                <div class="user-info-section">
+                    <p class="user-name">{{ user_info.name }}</p>
+                    <p class="user-role-badge">
+                        <i class="fas fa-user-tie mr-2"></i>
+                        District Collector - Government Project Monitoring
+                    </p>
+                </div>
+                {% if user_info.department %}
+                <p class="user-department">
+                    <i class="fas fa-building"></i>
+                    {{ user_info.department }}
+                </p>
+                {% endif %}
+            </div>
+        </div>
+        <div class="header-actions">
+            <div class="current-time">
+                <i class="fas fa-clock"></i>
+                <span id="current-time"></span>
+            </div>
+            <div class="role-indicator">
+                <div class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">
+                    <i class="fas fa-eye mr-1"></i>Project Monitor
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Widgets Grid -->
+    <div class="dashboard-widgets">
+        {% if 'user_stats' in dashboard_data.widgets %}
+        <!-- User Statistics Widget -->
+        <div class="widget">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-users"></i>
+                    User Statistics
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number">{{ dashboard_data.total_users }}</div>
+                        <div class="stat-label">Total Users</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">{{ dashboard_data.total_departments }}</div>
+                        <div class="stat-label">Departments</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">{{ dashboard_data.total_projects }}</div>
+                        <div class="stat-label">Projects</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if 'project_overview' in dashboard_data.widgets %}
+        <!-- Project Overview Widget -->
+        <div class="widget">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-project-diagram"></i>
+                    Project Overview
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="stats-grid">
+                    <div class="stat-card ongoing">
+                        <div class="stat-number">{{ dashboard_data.ongoing_projects }}</div>
+                        <div class="stat-label">Ongoing</div>
+                        <div class="stat-icon">
+                            <i class="fas fa-play-circle"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card completed">
+                        <div class="stat-number">{{ dashboard_data.completed_projects }}</div>
+                        <div class="stat-label">Completed</div>
+                        <div class="stat-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card delayed">
+                        <div class="stat-number">{{ dashboard_data.delayed_projects }}</div>
+                        <div class="stat-label">Delayed</div>
+                        <div class="stat-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if 'department_overview' in dashboard_data.widgets %}
+        <!-- Department Overview Widget -->
+        <div class="widget">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-building"></i>
+                    {{ dashboard_data.department_name }} Overview
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number">{{ dashboard_data.ongoing_projects }}</div>
+                        <div class="stat-label">Ongoing Projects</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">{{ dashboard_data.completed_projects }}</div>
+                        <div class="stat-label">Completed Projects</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">{{ "%.1f"|format(dashboard_data.budget_utilization) }}%</div>
+                        <div class="stat-label">Budget Utilization</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if 'budget_utilization' in dashboard_data.widgets %}
+        <!-- Budget Utilization Widget -->
+        <div class="widget">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-chart-pie"></i>
+                    Budget Utilization
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="budget-chart">
+                    <div class="budget-percentage">
+                        <div class="percentage">{{ "%.1f"|format(dashboard_data.budget_utilization) }}%</div>
+                        <div class="label">Utilized</div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress" style="--budget-utilization: {{ dashboard_data.budget_utilization }}%">
+                            <div class="progress-bar"></div>
+                        </div>
+                    </div>
+                    <div class="budget-details">
+                        <div class="budget-item">
+                            <span class="budget-label">Total Budget:</span>
+                            <span class="budget-value">${{ "%.2f"|format(dashboard_data.total_budget) }}</span>
+                        </div>
+                        <div class="budget-item">
+                            <span class="budget-label">Used:</span>
+                            <span class="budget-value">${{ "%.2f"|format(dashboard_data.total_budget * dashboard_data.budget_utilization / 100) }}</span>
+                        </div>
+                        <div class="budget-item">
+                            <span class="budget-label">Remaining:</span>
+                            <span class="budget-value">${{ "%.2f"|format(dashboard_data.total_budget * (100 - dashboard_data.budget_utilization) / 100) }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if 'my_projects' in dashboard_data.widgets %}
+        <!-- My Projects Widget -->
+        <div class="widget">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-folder-open"></i>
+                    My Projects
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="project-summary">
+                    <div class="project-count">
+                        <div class="count-number">{{ dashboard_data.projects_count }}</div>
+                        <div class="count-label">Projects Assigned</div>
+                    </div>
+                    <a href="{{ url_for('projects.index') }}" class="btn btn-primary">
+                        <i class="fas fa-eye"></i>
+                        View Projects
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if 'system_overview' in dashboard_data.widgets %}
+        <!-- System Overview Widget -->
+        <div class="widget">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-server"></i>
+                    System Overview
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="system-info">
+                    <div class="info-item">
+                        <span class="info-label">Total Budget:</span>
+                        <span class="info-value">${{ "%.2f"|format(dashboard_data.total_budget) }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Active Projects:</span>
+                        <span class="info-value">{{ dashboard_data.ongoing_projects }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">System Users:</span>
+                        <span class="info-value">{{ dashboard_data.total_users }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if 'department_stats' in dashboard_data.widgets %}
+        <!-- Department Statistics Widget -->
+        <div class="widget">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-building"></i>
+                    Department Statistics
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="department-list">
+                    {% for dept in dashboard_data.departments %}
+                    <div class="department-item">
+                        <div class="dept-info">
+                            <div class="dept-name">{{ dept.name }}</div>
+                            <div class="dept-details">
+                                <span class="dept-projects">{{ dept.ongoing_projects }} ongoing</span>
+                                <span class="dept-budget">{{ "%.1f"|format(dept.budget_utilization) }}% budget</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if 'recent_activity' in dashboard_data.widgets %}
+        <!-- Recent Activity Widget -->
+        <div class="widget">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-history"></i>
+                    Recent Activity
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="activity-list">
+                    {% for activity in dashboard_data.recent_activity %}
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-user">{{ activity.user.username }}</div>
+                            <div class="activity-action">{{ activity.action }}</div>
+                        </div>
+                        <div class="activity-time">{{ activity.timestamp.strftime('%b %d, %H:%M') }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if 'quick_actions' in dashboard_data.widgets %}
+        <!-- Quick Actions Widget -->
+        <div class="widget">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-bolt"></i>
+                    Quick Actions
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="action-buttons">
+                    {% if user_role == 'super_admin' %}
+                    <a href="{{ url_for('admin.users') }}" class="btn btn-primary">
+                        <i class="fas fa-user-plus"></i>
+                        Manage Users
+                    </a>
+                    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">
+                        <i class="fas fa-cog"></i>
+                        System Admin
+                    </a>
+        {% elif current_user.role == 'district_admin' %}
+        <!-- District Collector Executive Dashboard -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+            <!-- District-wide KPIs Dashboard -->
+            <div class="lg:col-span-2 bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl border border-white/20 p-6">
+                <div class="flex items-center space-x-3 mb-6">
+                    <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-chart-line text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900">District Executive Dashboard</h3>
+                </div>
+                
+                <!-- Critical KPIs Row -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-gradient-to-r from-green-50 to-emerald-50 p-4 rounded-xl border border-green-100">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-green-600">Overall Budget</p>
+                                <p class="text-2xl font-bold text-green-900">{{ "%.1f"|format(dashboard_data.budget_utilization) }}%</p>
+                                <p class="text-xs text-green-600">Utilization</p>
+                            </div>
+                            <div class="w-12 h-12 bg-green-500 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-rupee-sign text-white text-lg"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gradient-to-r from-blue-50 to-cyan-50 p-4 rounded-xl border border-blue-100">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-blue-600">On-Time Projects</p>
+                                <p class="text-2xl font-bold text-blue-900">{{ dashboard_data.completed_projects }}</p>
+                                <p class="text-xs text-blue-600">Completed</p>
+                            </div>
+                            <div class="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-check-circle text-white text-lg"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gradient-to-r from-orange-50 to-red-50 p-4 rounded-xl border border-orange-100">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-orange-600">Delayed Projects</p>
+                                <p class="text-2xl font-bold text-orange-900">{{ dashboard_data.delayed_projects }}</p>
+                                <p class="text-xs text-orange-600">Require Attention</p>
+                            </div>
+                            <div class="w-12 h-12 bg-orange-500 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-exclamation-triangle text-white text-lg"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gradient-to-r from-purple-50 to-pink-50 p-4 rounded-xl border border-purple-100">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-purple-600">Active Projects</p>
+                                <p class="text-2xl font-bold text-purple-900">{{ dashboard_data.ongoing_projects }}</p>
+                                <p class="text-xs text-purple-600">In Progress</p>
+                            </div>
+                            <div class="w-12 h-12 bg-purple-500 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-cogs text-white text-lg"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- District GIS Map View -->
+                <div class="bg-gray-50 rounded-xl p-4 mb-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="font-semibold text-gray-900">District Project Map</h4>
+                        <button class="btn btn-sm btn-outline-primary" onclick="toggleFullScreenMap()">
+                            <i class="fas fa-expand"></i> Full Screen
+                        </button>
+                    </div>
+                    <div id="district-map" class="h-64 rounded-lg bg-gray-200 flex items-center justify-center">
+                        <div class="text-center text-gray-500">
+                            <i class="fas fa-map-marked-alt text-4xl mb-2"></i>
+                            <p>Interactive District Map</p>
+                            <p class="text-sm">Click to view project locations</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alerts & Red Flags Panel -->
+            <div class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl border border-white/20 p-6">
+                <div class="flex items-center space-x-3 mb-4">
+                    <div class="w-10 h-10 bg-gradient-to-r from-red-500 to-pink-500 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-exclamation-triangle text-white"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-900">Critical Alerts</h3>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="bg-red-50 border-l-4 border-red-500 p-3 rounded-r-lg">
+                        <div class="flex items-start">
+                            <i class="fas fa-calendar-times text-red-500 mt-1"></i>
+                            <div class="ml-3">
+                                <p class="text-sm font-medium text-red-800">Project Delays</p>
+                                <p class="text-xs text-red-600">3 projects behind schedule</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-orange-50 border-l-4 border-orange-500 p-3 rounded-r-lg">
+                        <div class="flex items-start">
+                            <i class="fas fa-money-bill-wave text-orange-500 mt-1"></i>
+                            <div class="ml-3">
+                                <p class="text-sm font-medium text-orange-800">Budget Overruns</p>
+                                <p class="text-xs text-orange-600">2 departments exceeded 90%</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-yellow-50 border-l-4 border-yellow-500 p-3 rounded-r-lg">
+                        <div class="flex items-start">
+                            <i class="fas fa-clipboard-check text-yellow-500 mt-1"></i>
+                            <div class="ml-3">
+                                <p class="text-sm font-medium text-yellow-800">Pending Approvals</p>
+                                <p class="text-xs text-yellow-600">5 items awaiting review</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Action Buttons -->
+                <div class="mt-4 space-y-2">
+                    <button class="w-full btn btn-sm btn-outline-danger">
+                        <i class="fas fa-bell"></i> View All Alerts
+                    </button>
+                    <button class="w-full btn btn-sm btn-outline-warning">
+                        <i class="fas fa-envelope"></i> Send Directive
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- All Departments Overview -->
+        <div class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl border border-white/20 p-6 mb-8">
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-building text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900">Department Performance</h3>
+                </div>
+                <div class="flex space-x-2">
+                    <button class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-chart-bar"></i> Compare Departments
+                    </button>
+                    <button class="btn btn-sm btn-primary">
+                        <i class="fas fa-file-export"></i> Export Report
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {% for dept in dashboard_data.departments %}
+                <div class="bg-gradient-to-br from-gray-50 to-white p-4 rounded-xl border border-gray-200 hover:shadow-lg transition-all cursor-pointer department-card" 
+                     onclick="viewDepartmentDetails('{{ dept.name }}')">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="font-semibold text-gray-900">{{ dept.name }}</h4>
+                        <div class="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-building text-white text-sm"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Active Projects:</span>
+                            <span class="font-medium">{{ dept.ongoing_projects }}</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Budget Utilization:</span>
+                            <span class="font-medium">{{ "%.1f"|format(dept.budget_utilization) }}%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-blue-500 h-2 rounded-full department-progress-bar" 
+                                 data-width="{{ dept.budget_utilization|round(1) }}"
+                                 role="progressbar"
+                                 aria-valuenow="{{ dept.budget_utilization|round(1) }}"
+                                 aria-valuemin="0"
+                                 aria-valuemax="100">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Unified Project Tracking & Analytics -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Project Search & Filter -->
+            <div class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl border border-white/20 p-6">
+                <div class="flex items-center space-x-3 mb-4">
+                    <div class="w-10 h-10 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-search text-white"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-900">Project Search</h3>
+                </div>
+                
+                <div class="space-y-4">
+                    <div class="relative">
+                        <input type="text" placeholder="Search projects by name, ID, or location..." 
+                               class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <i class="fas fa-search absolute left-3 top-4 text-gray-400"></i>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-3">
+                        <select class="form-select">
+                            <option>All Departments</option>
+                            <option>Public Works</option>
+                            <option>Health</option>
+                            <option>Education</option>
+                        </select>
+                        <select class="form-select">
+                            <option>All Status</option>
+                            <option>Not Started</option>
+                            <option>In Progress</option>
+                            <option>Completed</option>
+                            <option>Delayed</option>
+                        </select>
+                    </div>
+                    
+                    <button class="w-full btn btn-primary">
+                        <i class="fas fa-filter"></i> Apply Filters
+                    </button>
+                </div>
+            </div>
+
+            <!-- Analytics & Reporting -->
+            <div class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl border border-white/20 p-6">
+                <div class="flex items-center space-x-3 mb-4">
+                    <div class="w-10 h-10 bg-gradient-to-r from-green-500 to-teal-500 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-chart-pie text-white"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-900">Analytics & Reports</h3>
+                </div>
+                
+                <div class="space-y-3">
+                    <button class="w-full flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-file-pdf text-red-500"></i>
+                            <span class="font-medium">District Performance Report</span>
+                        </div>
+                        <i class="fas fa-download text-gray-400"></i>
+                    </button>
+                    
+                    <button class="w-full flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-file-excel text-green-500"></i>
+                            <span class="font-medium">Budget Utilization Report</span>
+                        </div>
+                        <i class="fas fa-download text-gray-400"></i>
+                    </button>
+                    
+                    <button class="w-full flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-chart-line text-blue-500"></i>
+                            <span class="font-medium">Trend Analysis</span>
+                        </div>
+                        <i class="fas fa-external-link-alt text-gray-400"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Communication & User Management -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-8">
+            <!-- Broadcast Messages -->
+            <div class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl border border-white/20 p-6">
+                <div class="flex items-center space-x-3 mb-4">
+                    <div class="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-broadcast-tower text-white"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-900">Communication Center</h3>
+                </div>
+                
+                <div class="space-y-4">
+                    <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                        <div class="flex items-start space-x-3">
+                            <i class="fas fa-bullhorn text-blue-500 mt-1"></i>
+                            <div class="flex-1">
+                                <h4 class="font-medium text-blue-900">Quick Broadcast</h4>
+                                <p class="text-sm text-blue-700 mb-3">Send instant messages to department heads</p>
+                                <textarea placeholder="Type your message here..." 
+                                         class="w-full p-3 border border-blue-300 rounded-lg resize-none" rows="3"></textarea>
+                                <div class="flex justify-between items-center mt-3">
+                                    <select class="form-select text-sm">
+                                        <option>All Departments</option>
+                                        <option>Select Specific</option>
+                                    </select>
+                                    <button class="btn btn-sm btn-primary">
+                                        <i class="fas fa-paper-plane"></i> Send
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- User Management -->
+            <div class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl border border-white/20 p-6">
+                <div class="flex items-center space-x-3 mb-4">
+                    <div class="w-10 h-10 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-users-cog text-white"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-900">User Management</h3>
+                </div>
+                
+                <div class="space-y-4">
+                    <a href="{{ url_for('dashboard.department_heads') }}" class="block w-full text-left p-3 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-user-tie text-purple-600"></i>
+                                <span class="font-medium text-purple-900">Manage Department Heads</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-purple-400"></i>
+                        </div>
+                    </a>
+                    
+                    <a href="#" class="block w-full text-left p-3 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-user-shield text-blue-600"></i>
+                                <span class="font-medium text-blue-900">Department Permissions</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-blue-400"></i>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+                    {% elif user_role == 'department_admin' %}
+                    <a href="{{ url_for('projects.index') }}" class="btn btn-primary">
+                        <i class="fas fa-folder"></i>
+                        Department Projects
+                    </a>
+                    <a href="{{ url_for('documents.index') }}" class="btn btn-secondary">
+                        <i class="fas fa-file-upload"></i>
+                        Documents
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('projects.index') }}" class="btn btn-primary">
+                        <i class="fas fa-tasks"></i>
+                        My Projects
+                    </a>
+                    <a href="{{ url_for('documents.index') }}" class="btn btn-secondary">
+                        <i class="fas fa-upload"></i>
+                        Upload Documents
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+/* Dashboard Specific Styles */
+.dashboard-container {
+    padding: 2rem 0;
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding: 2rem;
+    background: white;
+    border-radius: var(--border-radius-xl);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--gray-200);
+}
+
+.welcome-section {
+    flex: 1;
+}
+
+.welcome-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.welcome-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.welcome-title i {
+    color: var(--primary-600);
+}
+
+.user-role-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    background: linear-gradient(135deg, var(--primary-100), var(--primary-200));
+    color: var(--primary-700);
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    border-radius: 9999px;
+    width: fit-content;
+}
+
+.user-department {
+    color: var(--gray-600);
+    font-size: 0.875rem;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.user-department i {
+    color: var(--gray-400);
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.current-time {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: var(--gray-50);
+    border-radius: var(--border-radius);
+    color: var(--gray-600);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.current-time i {
+    color: var(--primary-600);
+}
+
+.dashboard-widgets {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 1.5rem;
+}
+
+.widget {
+    background: white;
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--gray-200);
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.widget:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+}
+
+.stat-card {
+    background: var(--gray-50);
+    padding: 1.5rem;
+    border-radius: var(--border-radius);
+    text-align: center;
+    border: 2px solid var(--gray-200);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card:hover {
+    border-color: var(--primary-300);
+    background: white;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.stat-card.ongoing {
+    border-color: var(--primary-500);
+    background: linear-gradient(135deg, var(--primary-50), rgba(59, 130, 246, 0.05));
+}
+
+.stat-card.completed {
+    border-color: var(--success-500);
+    background: linear-gradient(135deg, var(--success-50), rgba(34, 197, 94, 0.05));
+}
+
+.stat-card.delayed {
+    border-color: var(--danger-500);
+    background: linear-gradient(135deg, var(--danger-50), rgba(239, 68, 68, 0.05));
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary-600);
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+.stat-card.ongoing .stat-number {
+    color: var(--primary-600);
+}
+
+.stat-card.completed .stat-number {
+    color: var(--success-600);
+}
+
+.stat-card.delayed .stat-number {
+    color: var(--danger-600);
+}
+
+.stat-label {
+    font-size: 0.875rem;
+    color: var(--gray-600);
+    font-weight: 500;
+}
+
+.stat-icon {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    opacity: 0.3;
+    font-size: 1.5rem;
+}
+
+.stat-card.ongoing .stat-icon {
+    color: var(--primary-600);
+}
+
+.stat-card.completed .stat-icon {
+    color: var(--success-600);
+}
+
+.stat-card.delayed .stat-icon {
+    color: var(--danger-600);
+}
+
+.budget-chart {
+    text-align: center;
+    padding: 1.5rem 0;
+}
+
+.budget-percentage {
+    margin-bottom: 1.5rem;
+}
+
+.percentage {
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--primary-600);
+    margin-bottom: 0.25rem;
+    display: block;
+}
+
+.label {
+    font-size: 0.875rem;
+    color: var(--gray-600);
+    font-weight: 500;
+}
+
+.budget-details {
+    margin-top: 1.5rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+}
+
+.budget-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem;
+    background: var(--gray-50);
+    border-radius: var(--border-radius);
+    border: 1px solid var(--gray-200);
+}
+
+.budget-label {
+    font-weight: 500;
+    color: var(--gray-700);
+}
+
+.budget-value {
+    font-weight: 600;
+    color: var(--primary-600);
+}
+
+.project-summary {
+    text-align: center;
+    padding: 1.5rem 0;
+}
+
+.project-count {
+    margin-bottom: 1.5rem;
+}
+
+.count-number {
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--primary-600);
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+.count-label {
+    font-size: 0.875rem;
+    color: var(--gray-600);
+    font-weight: 500;
+}
+
+.activity-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.activity-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--gray-50);
+    border-radius: var(--border-radius);
+    border: 1px solid var(--gray-200);
+    transition: all 0.2s ease;
+}
+
+.activity-item:hover {
+    background: white;
+    border-color: var(--primary-200);
+}
+
+.activity-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 0.875rem;
+}
+
+.activity-content {
+    flex: 1;
+}
+
+.activity-user {
+    font-weight: 600;
+    color: var(--gray-900);
+    margin-bottom: 0.25rem;
+}
+
+.activity-action {
+    font-size: 0.875rem;
+    color: var(--gray-600);
+}
+
+.activity-time {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+    font-weight: 500;
+}
+
+.action-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
+.system-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.info-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem;
+    background: var(--gray-50);
+    border-radius: var(--border-radius);
+    border: 1px solid var(--gray-200);
+}
+
+.info-label {
+    font-weight: 500;
+    color: var(--gray-700);
+}
+
+.info-value {
+    font-weight: 600;
+    color: var(--primary-600);
+}
+
+.department-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.department-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    background: var(--gray-50);
+    border-radius: var(--border-radius);
+    border: 1px solid var(--gray-200);
+    transition: all 0.2s ease;
+}
+
+.department-item:hover {
+    background: white;
+    border-color: var(--primary-200);
+}
+
+.dept-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.dept-name {
+    font-weight: 600;
+    color: var(--gray-900);
+    font-size: 1rem;
+}
+
+.dept-details {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.875rem;
+    color: var(--gray-600);
+}
+
+.dept-projects, .dept-budget {
+    font-weight: 500;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .dashboard-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.5rem;
+        padding: 1.5rem;
+    }
+
+    .welcome-title {
+        font-size: 1.5rem;
+    }
+
+    .dashboard-widgets {
+        grid-template-columns: 1fr;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .action-buttons {
+        grid-template-columns: 1fr;
+    }
+
+    .activity-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+
+    .department-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+
+    .info-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.widget {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+.widget:nth-child(1) { animation-delay: 0.1s; }
+.widget:nth-child(2) { animation-delay: 0.2s; }
+.widget:nth-child(3) { animation-delay: 0.3s; }
+.widget:nth-child(4) { animation-delay: 0.4s; }
+.widget:nth-child(5) { animation-delay: 0.5s; }
+.widget:nth-child(6) { animation-delay: 0.6s; }
+</style>
+
+<script>
+// Update current time
+function updateTime() {
+    const now = new Date();
+    const timeString = now.toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+    });
+    const clockElement = document.getElementById('current-time');
+    if (clockElement) {
+        clockElement.textContent = timeString;
+    }
+}
+
+// District Collector Dashboard Functions
+function toggleFullScreenMap() {
+    const mapContainer = document.getElementById('district-map');
+    if (mapContainer) {
+        if (!document.fullscreenElement) {
+            mapContainer.requestFullscreen();
+            mapContainer.style.height = '80vh';
+        } else {
+            document.exitFullscreen();
+            mapContainer.style.height = '16rem';
+        }
+    }
+}
+
+function viewDepartmentDetails(departmentName) {
+    // Navigate to detailed department view
+    window.location.href = `/departments/details/${encodeURIComponent(departmentName)}`;
+}
+
+function initDistrictMap() {
+    const mapElement = document.getElementById('district-map');
+    if (mapElement) {
+        mapElement.innerHTML = `
+            <div class="text-center text-gray-700">
+                <i class="fas fa-map-marked-alt text-4xl mb-2"></i>
+                <p class="font-medium">Interactive District Map</p>
+                <p class="text-sm">Click to view project locations</p>
+            </div>
+        `;
+    }
+}
+
+updateTime();
+setInterval(updateTime, 1000);
+
+// Add loading animation to progress bars and initialize features
+document.addEventListener('DOMContentLoaded', function() {
+    // Fix CSS parsing issue by setting department progress bar widths dynamically
+    document.querySelectorAll('.department-progress-bar').forEach((bar, index) => {
+        const width = bar.getAttribute('data-width');
+        if (width) {
+            setTimeout(() => {
+                bar.style.width = width + '%';
+            }, 500 + (index * 100));
+        }
+    });
+    
+    // Initialize map
+    initDistrictMap();
+    
+    // Animate progress bars
+    const progressBars = document.querySelectorAll('.progress-bar');
+    progressBars.forEach(bar => {
+        setTimeout(() => {
+            bar.style.width = bar.parentElement.style.getPropertyValue('--budget-utilization') || '0%';
+        }, 500);
+    });
+});
+</script>
+{% endblock %}

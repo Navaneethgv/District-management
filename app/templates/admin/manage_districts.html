@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Districts - Super Admin{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 py-8">
+    <div class="container mx-auto px-6">
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-8">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900 flex items-center">
+                    <i class="fas fa-map-marked-alt mr-3 text-blue-600"></i>
+                    Manage Districts
+                </h1>
+                <p class="text-gray-600 mt-1">Platform access management for all districts</p>
+            </div>
+            <div class="flex space-x-4">
+                <a href="{{ url_for('admin.district_setup') }}" 
+                   class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors">
+                    <i class="fas fa-plus mr-2"></i>Setup New District
+                </a>
+                <a href="{{ url_for('admin.super_admin_dashboard') }}" 
+                   class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors">
+                    <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+
+        <!-- Districts Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+            {% for collector in district_collectors %}
+            <div class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl border border-white/20 overflow-hidden hover:shadow-2xl transition-all duration-300">
+                <!-- Card Header -->
+                <div class="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-semibold text-white">
+                            {{ collector.username.title().replace('_', ' ') }}
+                        </h3>
+                        <div class="flex items-center space-x-2">
+                            {% if collector.is_active %}
+                            <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium">
+                                <i class="fas fa-circle text-green-500 mr-1"></i>Active
+                            </span>
+                            {% else %}
+                            <span class="bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs font-medium">
+                                <i class="fas fa-circle text-red-500 mr-1"></i>Inactive
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Content -->
+                <div class="p-6">
+                    <!-- District Collector Info -->
+                    <div class="space-y-3 mb-6">
+                        <div class="flex items-center text-sm">
+                            <i class="fas fa-user text-gray-400 w-5"></i>
+                            <span class="text-gray-600 ml-2">District Collector</span>
+                        </div>
+                        <div class="flex items-center text-sm">
+                            <i class="fas fa-envelope text-gray-400 w-5"></i>
+                            <span class="text-gray-900 ml-2 font-medium">{{ collector.email }}</span>
+                        </div>
+                        <div class="flex items-center text-sm">
+                            <i class="fas fa-calendar text-gray-400 w-5"></i>
+                            <span class="text-gray-600 ml-2">
+                                Setup: {{ collector.created_at.strftime('%b %d, %Y') }}
+                            </span>
+                        </div>
+                        <div class="flex items-center text-sm">
+                            <i class="fas fa-clock text-gray-400 w-5"></i>
+                            <span class="text-gray-600 ml-2">
+                                Last Login: 
+                                {% if collector.last_login %}
+                                    {{ collector.last_login.strftime('%b %d, %Y at %I:%M %p') }}
+                                {% else %}
+                                    Never logged in
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div class="bg-blue-50 rounded-lg p-3 text-center">
+                            <div class="text-2xl font-bold text-blue-600">
+                                {{ collector.department.projects|length if collector.department else 0 }}
+                            </div>
+                            <div class="text-xs text-blue-600 font-medium">Active Projects</div>
+                        </div>
+                        <div class="bg-green-50 rounded-lg p-3 text-center">
+                            <div class="text-2xl font-bold text-green-600">
+                                {% set district_depts = collector.username.split('_')[0] if '_' in collector.username else collector.username %}
+                                {{ departments_count.get(district_depts, 0) }}
+                            </div>
+                            <div class="text-xs text-green-600 font-medium">Departments</div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="space-y-2">
+                        <button onclick="resetPassword('{{ collector.id }}')" 
+                                class="w-full bg-orange-100 hover:bg-orange-200 text-orange-700 px-4 py-2 rounded-lg transition-colors text-sm font-medium">
+                            <i class="fas fa-key mr-2"></i>Reset Password
+                        </button>
+                        
+                        {% if collector.is_active %}
+                        <button onclick="toggleUserStatus('{{ collector.id }}', false)" 
+                                class="w-full bg-red-100 hover:bg-red-200 text-red-700 px-4 py-2 rounded-lg transition-colors text-sm font-medium">
+                            <i class="fas fa-user-times mr-2"></i>Deactivate Access
+                        </button>
+                        {% else %}
+                        <button onclick="toggleUserStatus('{{ collector.id }}', true)" 
+                                class="w-full bg-green-100 hover:bg-green-200 text-green-700 px-4 py-2 rounded-lg transition-colors text-sm font-medium">
+                            <i class="fas fa-user-check mr-2"></i>Activate Access
+                        </button>
+                        {% endif %}
+
+                        <button onclick="viewDetails('{{ collector.id }}')" 
+                                class="w-full bg-blue-100 hover:bg-blue-200 text-blue-700 px-4 py-2 rounded-lg transition-colors text-sm font-medium">
+                            <i class="fas fa-eye mr-2"></i>View Details
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="col-span-full">
+                <div class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl border border-white/20 p-12 text-center">
+                    <i class="fas fa-map-marked-alt text-6xl text-gray-300 mb-4"></i>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">No Districts Setup Yet</h3>
+                    <p class="text-gray-600 mb-6">Get started by setting up your first district with a District Collector account.</p>
+                    <a href="{{ url_for('admin.district_setup') }}" 
+                       class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg transition-colors inline-flex items-center">
+                        <i class="fas fa-plus mr-2"></i>Setup First District
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Summary Statistics -->
+        {% if district_collectors %}
+        <div class="mt-12">
+            <div class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl border border-white/20 p-8">
+                <h3 class="text-lg font-semibold text-gray-900 mb-6 flex items-center">
+                    <i class="fas fa-chart-bar mr-3 text-blue-600"></i>Platform Overview
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-blue-600">{{ district_collectors|length }}</div>
+                        <div class="text-sm text-gray-600 font-medium">Total Districts</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-green-600">
+                            {{ district_collectors|selectattr('is_active')|list|length }}
+                        </div>
+                        <div class="text-sm text-gray-600 font-medium">Active Districts</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-orange-600">
+                            {{ district_collectors|selectattr('last_login')|list|length }}
+                        </div>
+                        <div class="text-sm text-gray-600 font-medium">Districts Logged In</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-purple-600">99.8%</div>
+                        <div class="text-sm text-gray-600 font-medium">Platform Uptime</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    function resetPassword(userId) {
+        if (confirm('Generate a new temporary password for this District Collector?')) {
+            // Implementation for password reset
+            fetch(`/admin/users/${userId}/reset-password`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': '{{ csrf_token() }}'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`New temporary password generated. Please share securely with District Collector.`);
+                } else {
+                    alert('Error generating password. Please try again.');
+                }
+            });
+        }
+    }
+
+    function toggleUserStatus(userId, activate) {
+        const action = activate ? 'activate' : 'deactivate';
+        if (confirm(`Are you sure you want to ${action} this District Collector's access?`)) {
+            fetch(`/admin/users/${userId}/toggle-status`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({active: activate})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Error updating user status. Please try again.');
+                }
+            });
+        }
+    }
+
+    function viewDetails(userId) {
+        // Redirect to user details page
+        window.location.href = `/admin/users/${userId}`;
+    }
+</script>
+{% endblock %}

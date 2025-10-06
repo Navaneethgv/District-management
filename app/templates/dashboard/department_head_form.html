@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if admin else 'Create' }} Department Administrator - District Management System{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
+    <!-- Header -->
+    <div class="bg-white/80 backdrop-blur-lg border-b border-gray-200/50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900 flex items-center">
+                        <i class="fas fa-user-shield mr-3 text-blue-600"></i>
+                        {{ 'Edit' if admin else 'Create' }} Department Administrator
+                    </h1>
+                    <p class="text-gray-600 mt-1">{{ department.name }}</p>
+                </div>
+                <div>
+                    <button onclick="goBack()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors">
+                        <i class="fas fa-arrow-left mr-2"></i>Go Back
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mx-auto px-6 py-8">
+        <div class="max-w-3xl mx-auto">
+            <!-- Info Card -->
+            <div class="bg-indigo-50 border-l-4 border-indigo-500 p-4 mb-8 rounded-lg">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-info-circle text-indigo-600"></i>
+                    </div>
+                    <div class="ml-3">
+                        <h3 class="text-sm font-medium text-indigo-800">Department Administrator Account</h3>
+                        <div class="mt-2 text-sm text-indigo-700">
+                            <p>This account will have access to manage all projects, staff, and resources for the {{ department.name }} department. Make sure to communicate the login credentials securely to the department head.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Card -->
+            <div class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl border border-white/20 p-8">
+                <h2 class="text-lg font-semibold text-gray-900 mb-6 flex items-center">
+                    <i class="fas fa-user-plus mr-2 text-green-600"></i>
+                    {{ 'Update' if admin else 'Create' }} Administrator Account
+                </h2>
+
+                <form action="{{ url_for('dashboard.create_department_head', department_id=department.id) }}" method="POST" class="space-y-6">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    
+                    <!-- Username -->
+                    <div>
+                        <label for="username" class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                        <input type="text" id="username" name="username" 
+                               value="{{ admin.username if admin else '' }}"
+                               required
+                               class="block w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-blue-500 bg-white/70">
+                        <p class="mt-1 text-xs text-gray-500">This will be used for login purposes.</p>
+                    </div>
+
+                    <!-- Email -->
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                        <input type="email" id="email" name="email" 
+                               value="{{ admin.email if admin else '' }}"
+                               required
+                               class="block w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-blue-500 bg-white/70">
+                        <p class="mt-1 text-xs text-gray-500">Official email for the department head.</p>
+                    </div>
+
+                    <!-- Password -->
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-gray-700 mb-1">
+                            {{ 'New Password (leave blank to keep current)' if admin else 'Password' }}
+                        </label>
+                        <input type="password" id="password" name="password" 
+                               {{ 'required' if not admin else '' }}
+                               class="block w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-blue-500 bg-white/70">
+                        <p class="mt-1 text-xs text-gray-500">
+                            {% if admin %}
+                            Leave this field blank to keep the current password unchanged.
+                            {% else %}
+                            Must be at least 8 characters with a mix of letters, numbers, and symbols.
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="pt-4">
+                        <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold py-3 px-6 rounded-xl hover:shadow-lg transition-all duration-300">
+                            <i class="fas fa-{{ 'save' if admin else 'user-plus' }} mr-2"></i>
+                            {{ 'Update Administrator' if admin else 'Create Administrator' }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function goBack() {
+    window.history.back();
+}
+</script>
+{% endblock %}

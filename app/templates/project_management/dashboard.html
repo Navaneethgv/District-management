@@ -1,0 +1,360 @@
+{% extends "base.html" %}
+{% block title %}Project Management Dashboard - {{ department.name }}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
+    <!-- Header Section -->
+    <div class="bg-white/80 backdrop-blur-lg border-b border-gray-200/50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900 flex items-center">
+                        <i class="fas fa-project-diagram mr-3 text-blue-600"></i>
+                        Project Management Dashboard
+                    </h1>
+                    <p class="text-gray-600 mt-1">{{ department.name }} - Daily Project Updates & Management</p>
+                </div>
+                <div class="flex space-x-3">
+                    <a href="{{ url_for('dashboard.index') }}" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors">
+                        <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+                    </a>
+                    <button onclick="refreshDashboard()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors">
+                        <i class="fas fa-sync-alt mr-2"></i>Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mx-auto px-6 py-8">
+        <!-- Dashboard Metrics -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <!-- Total Projects -->
+            <div class="bg-white/80 backdrop-blur-lg rounded-xl shadow-lg border border-white/20 p-6">
+                <div class="flex items-center">
+                    <div class="p-3 bg-blue-100 rounded-full">
+                        <i class="fas fa-clipboard-list text-blue-600 text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <h3 class="text-lg font-semibold text-gray-700">Total Projects</h3>
+                        <p class="text-3xl font-bold text-blue-600">{{ dashboard_data.total_projects }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Projects -->
+            <div class="bg-white/80 backdrop-blur-lg rounded-xl shadow-lg border border-white/20 p-6">
+                <div class="flex items-center">
+                    <div class="p-3 bg-green-100 rounded-full">
+                        <i class="fas fa-play-circle text-green-600 text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <h3 class="text-lg font-semibold text-gray-700">Active Projects</h3>
+                        <p class="text-3xl font-bold text-green-600">{{ dashboard_data.active_projects }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Budget Utilization -->
+            <div class="bg-white/80 backdrop-blur-lg rounded-xl shadow-lg border border-white/20 p-6">
+                <div class="flex items-center">
+                    <div class="p-3 bg-purple-100 rounded-full">
+                        <i class="fas fa-rupee-sign text-purple-600 text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <h3 class="text-lg font-semibold text-gray-700">Budget Used</h3>
+                        <p class="text-3xl font-bold text-purple-600">{{ "%.1f"|format(dashboard_data.budget.utilization or 0) }}%</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Projects Needing Attention -->
+            <div class="bg-white/80 backdrop-blur-lg rounded-xl shadow-lg border border-white/20 p-6">
+                <div class="flex items-center">
+                    <div class="p-3 bg-red-100 rounded-full">
+                        <i class="fas fa-exclamation-triangle text-red-600 text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <h3 class="text-lg font-semibold text-gray-700">Need Attention</h3>
+                        <p class="text-3xl font-bold text-red-600">{{ dashboard_data.attention_projects|length }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions Bar -->
+        <div class="bg-white/80 backdrop-blur-lg rounded-xl shadow-lg border border-white/20 p-6 mb-8">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                <i class="fas fa-bolt mr-2 text-yellow-600"></i>
+                Quick Actions
+            </h2>
+            <div class="flex flex-wrap gap-4">
+                <button onclick="bulkUpdateProjects()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg transition-colors">
+                    <i class="fas fa-edit mr-2"></i>Bulk Update
+                </button>
+                <button onclick="exportAllReports()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-colors">
+                    <i class="fas fa-download mr-2"></i>Export All Reports
+                </button>
+                <button onclick="showBudgetSummary()" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg transition-colors">
+                    <i class="fas fa-chart-pie mr-2"></i>Budget Summary
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Main Projects List -->
+            <div class="lg:col-span-2">
+                <!-- Projects Requiring Attention -->
+                {% if dashboard_data.attention_projects %}
+                <div class="bg-red-50 border-l-4 border-red-500 p-4 mb-6 rounded-lg">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-exclamation-triangle text-red-600"></i>
+                        </div>
+                        <div class="ml-3">
+                            <h3 class="text-sm font-medium text-red-800">Projects Requiring Immediate Attention</h3>
+                            <div class="mt-2 text-sm text-red-700">
+                                <p>{{ dashboard_data.attention_projects|length }} projects haven't been updated in 3+ days</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Project Cards -->
+                <div class="bg-white/80 backdrop-blur-lg rounded-xl shadow-lg border border-white/20 p-6">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-6 flex items-center">
+                        <i class="fas fa-tasks mr-2 text-blue-600"></i>
+                        Department Projects
+                        <span class="ml-2 text-sm font-normal text-gray-500">({{ projects|length }} total)</span>
+                    </h2>
+
+                    <!-- Filter Bar -->
+                    <div class="flex flex-wrap gap-2 mb-6">
+                        <button onclick="filterProjects('all')" class="filter-btn active px-3 py-1 rounded-full text-sm font-medium transition-colors bg-blue-100 text-blue-800">All</button>
+                        <button onclick="filterProjects('In Progress')" class="filter-btn px-3 py-1 rounded-full text-sm font-medium transition-colors bg-gray-100 text-gray-700 hover:bg-green-100 hover:text-green-800">In Progress</button>
+                        <button onclick="filterProjects('Blocked')" class="filter-btn px-3 py-1 rounded-full text-sm font-medium transition-colors bg-gray-100 text-gray-700 hover:bg-red-100 hover:text-red-800">Blocked</button>
+                        <button onclick="filterProjects('Completed')" class="filter-btn px-3 py-1 rounded-full text-sm font-medium transition-colors bg-gray-100 text-gray-700 hover:bg-green-100 hover:text-green-800">Completed</button>
+                        <button onclick="filterProjects('Not Started')" class="filter-btn px-3 py-1 rounded-full text-sm font-medium transition-colors bg-gray-100 text-gray-700 hover:bg-yellow-100 hover:text-yellow-800">Not Started</button>
+                    </div>
+
+                    <div class="space-y-4" id="projects-container">
+                        {% for project in projects %}
+                        <div class="project-card p-4 bg-gray-50 rounded-lg border border-gray-200 hover:shadow-md transition-all" data-status="{{ project.status }}">
+                            <div class="flex items-center justify-between">
+                                <div class="flex-1">
+                                    <div class="flex items-center space-x-3 mb-2">
+                                        <h3 class="font-semibold text-gray-900">{{ project.name }}</h3>
+                                        <span class="px-2 py-1 text-xs font-medium rounded-full
+                                            {% if project.status == 'Completed' %}bg-green-100 text-green-800
+                                            {% elif project.status == 'In Progress' %}bg-blue-100 text-blue-800
+                                            {% elif project.status == 'Blocked' %}bg-red-100 text-red-800
+                                            {% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                                            {{ project.status }}
+                                        </span>
+                                    </div>
+                                    
+                                    <div class="flex items-center space-x-4 text-sm text-gray-600 mb-3">
+                                        <span><i class="fas fa-id-badge mr-1"></i>{{ project.unique_id }}</span>
+                                        <span><i class="fas fa-calendar mr-1"></i>{{ project.target_end_date.strftime('%Y-%m-%d') }}</span>
+                                        <span><i class="fas fa-percentage mr-1"></i>{{ project.progress_percentage or 0 }}% Complete</span>
+                                    </div>
+                                    
+                                    <!-- Progress Bar -->
+                                    <div class="w-full bg-gray-200 rounded-full h-2 mb-3">
+                                        <div class="bg-blue-600 h-2 rounded-full transition-all duration-500 project-progress" data-progress="{{ project.progress_percentage or 0 }}"></div>
+                                    </div>
+                                    
+                                    <!-- Budget Info -->
+                                    <div class="flex items-center space-x-4 text-sm">
+                                        <span class="text-green-600">
+                                            <i class="fas fa-rupee-sign mr-1"></i>
+                                            {{ "%d"|format((project.budget_spent or 0)|round|int) }} / {{ "%d"|format((project.budget_allocated or 0)|round|int) }}
+                                        </span>
+                                        <span class="text-gray-500">
+                                            ({{ "%.1f"|format((((project.budget_spent or 0) / (project.budget_allocated or 1)) * 100) if (project.budget_allocated or 0) > 0 else 0) }}% used)
+                                        </span>
+                                    </div>
+                                </div>
+                                
+                                <!-- Action Buttons -->
+                                <div class="flex flex-col space-y-2 ml-4">
+                                    <a href="{{ url_for('project_management.daily_update_form', project_id=project.id) }}" 
+                                       class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors text-center">
+                                        <i class="fas fa-plus mr-1"></i>Daily Update
+                                    </a>
+                                    <a href="{{ url_for('project_management.generate_project_report', project_id=project.id) }}" 
+                                       class="bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors text-center">
+                                        <i class="fas fa-download mr-1"></i>PDF Report
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="space-y-6">
+                <!-- Budget Summary -->
+                <div class="bg-white/80 backdrop-blur-lg rounded-xl shadow-lg border border-white/20 p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-chart-pie mr-2 text-green-600"></i>
+                        Budget Overview
+                    </h3>
+                    
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Total Allocated</span>
+                            <span class="font-semibold text-gray-900">₹{{ "%d"|format((dashboard_data.budget.allocated or 0)|round|int) }}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Total Spent</span>
+                            <span class="font-semibold text-green-600">₹{{ "%d"|format((dashboard_data.budget.spent or 0)|round|int) }}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Remaining</span>
+                            <span class="font-semibold text-blue-600">₹{{ "%d"|format((dashboard_data.budget.remaining or 0)|round|int) }}</span>
+                        </div>
+                        
+                        <!-- Budget Progress Bar -->
+                        <div class="w-full bg-gray-200 rounded-full h-3 mt-4">
+                            <div class="bg-gradient-to-r from-green-500 to-blue-500 h-3 rounded-full budget-progress" data-utilization="{{ dashboard_data.budget.utilization or 0 }}"></div>
+                        </div>
+                        <p class="text-xs text-center text-gray-500 mt-1">{{ "%.1f"|format(dashboard_data.budget.utilization or 0) }}% Budget Utilized</p>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="bg-white/80 backdrop-blur-lg rounded-xl shadow-lg border border-white/20 p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-clock mr-2 text-purple-600"></i>
+                        Recent Activity
+                    </h3>
+                    
+                    <div class="space-y-3 max-h-96 overflow-y-auto">
+                        {% for update in dashboard_data.recent_updates %}
+                        <div class="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg">
+                            <div class="w-2 h-2 bg-blue-500 rounded-full mt-2 flex-shrink-0"></div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-medium text-gray-900">{{ update.project.name }}</p>
+                                <p class="text-xs text-gray-600">{{ update.message[:50] }}{% if update.message|length > 50 %}...{% endif %}</p>
+                                <p class="text-xs text-gray-500 mt-1">{{ update.timestamp.strftime('%Y-%m-%d %H:%M') }}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        
+                        {% if not dashboard_data.recent_updates %}
+                        <p class="text-sm text-gray-500 text-center py-4">No recent activity</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="bg-white/80 backdrop-blur-lg rounded-xl shadow-lg border border-white/20 p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-chart-bar mr-2 text-indigo-600"></i>
+                        Project Stats
+                    </h3>
+                    
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Completed</span>
+                            <span class="font-semibold text-green-600">{{ dashboard_data.completed_projects }}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">In Progress</span>
+                            <span class="font-semibold text-blue-600">{{ dashboard_data.active_projects }}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Blocked</span>
+                            <span class="font-semibold text-red-600">{{ dashboard_data.blocked_projects }}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Success Rate</span>
+                            <span class="font-semibold text-purple-600">
+                                {{ "%.1f"|format((dashboard_data.completed_projects / dashboard_data.total_projects * 100) if dashboard_data.total_projects > 0 else 0) }}%
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Filter projects by status
+function filterProjects(status) {
+    const cards = document.querySelectorAll('.project-card');
+    const buttons = document.querySelectorAll('.filter-btn');
+    
+    // Update active button
+    buttons.forEach(btn => btn.classList.remove('active', 'bg-blue-100', 'text-blue-800'));
+    buttons.forEach(btn => btn.classList.add('bg-gray-100', 'text-gray-700'));
+    
+    const activeBtn = event.target;
+    activeBtn.classList.add('active', 'bg-blue-100', 'text-blue-800');
+    activeBtn.classList.remove('bg-gray-100', 'text-gray-700');
+    
+    // Filter cards
+    cards.forEach(card => {
+        if (status === 'all' || card.dataset.status === status) {
+            card.style.display = 'block';
+            card.style.animation = 'fadeIn 0.5s';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+
+// Refresh dashboard data
+function refreshDashboard() {
+    location.reload();
+}
+
+// Bulk update projects (placeholder)
+function bulkUpdateProjects() {
+    alert('Bulk update feature coming soon!');
+}
+
+// Export all reports (placeholder)
+function exportAllReports() {
+    alert('Bulk export feature coming soon!');
+}
+
+// Show budget summary (placeholder)
+function showBudgetSummary() {
+    alert('Detailed budget summary coming soon!');
+}
+
+// Add CSS animation
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .project-card:hover {
+        transform: translateY(-2px);
+    }
+`;
+document.head.appendChild(style);
+
+// Set progress bar widths after page load
+document.addEventListener('DOMContentLoaded', function() {
+    // Set project progress bars
+    document.querySelectorAll('.project-progress').forEach(function(bar) {
+        bar.style.width = bar.getAttribute('data-progress') + '%';
+    });
+    
+    // Set budget progress bar
+    const budgetBar = document.querySelector('.budget-progress');
+    if (budgetBar) {
+        budgetBar.style.width = budgetBar.getAttribute('data-utilization') + '%';
+    }
+});
+</script>
+{% endblock %}

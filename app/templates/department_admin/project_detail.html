@@ -1,0 +1,321 @@
+{% extends "department_admin/base.html" %}
+
+{% block title %}{{ project.name }} - Project Details{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <!-- Project Header -->
+    <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+        <div class="flex items-start justify-between mb-4">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900 mb-2">{{ project.name }}</h1>
+                <p class="text-gray-600">{{ project.description or 'No description available' }}</p>
+            </div>
+            <span class="status-badge status-{{ project.status.lower().replace(' ', '-') }}">
+                {{ project.status }}
+            </span>
+        </div>
+        
+        <!-- Project Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+            <div class="bg-blue-50 p-4 rounded-lg">
+                <h3 class="text-sm font-medium text-blue-600 mb-1">Progress</h3>
+                <div class="flex items-center">
+                    <div class="flex-1 bg-blue-200 rounded-full h-3 mr-3">
+                        <div class="bg-blue-600 h-3 rounded-full project-progress-bar" data-progress="{{ project.progress_percentage or 0 }}"></div>
+                    </div>
+                    <span class="text-lg font-bold text-blue-600">{{ project.progress_percentage or 0 }}%</span>
+                </div>
+            </div>
+            
+            <div class="bg-green-50 p-4 rounded-lg">
+                <h3 class="text-sm font-medium text-green-600 mb-1">Budget Allocated</h3>
+                <p class="text-2xl font-bold text-green-600">₹{{ "{:,.0f}".format(project.budget_allocated or 0) }}</p>
+            </div>
+            
+            <div class="bg-orange-50 p-4 rounded-lg">
+                <h3 class="text-sm font-medium text-orange-600 mb-1">Budget Spent</h3>
+                <p class="text-2xl font-bold text-orange-600">₹{{ "{:,.0f}".format(project.budget_spent or 0) }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Project Details -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <!-- Basic Information -->
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <h2 class="text-xl font-bold text-gray-900 mb-4">
+                <i class="fas fa-info-circle text-blue-600 mr-2"></i>Project Information
+            </h2>
+            
+            <div class="space-y-4">
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Project ID:</span>
+                    <span class="font-semibold">{{ project.unique_id or project.id }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Status:</span>
+                    <span class="status-badge status-{{ project.status.lower().replace(' ', '-') }}">{{ project.status }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Department:</span>
+                    <span class="font-semibold">{{ department.name }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">District:</span>
+                    <span class="font-semibold">{{ department.district.name if department.district else 'N/A' }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Start Date:</span>
+                    <span class="font-semibold">{{ project.start_date.strftime('%B %d, %Y') if project.start_date else 'Not set' }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">End Date:</span>
+                    <span class="font-semibold">{{ project.end_date.strftime('%B %d, %Y') if project.end_date else 'Not set' }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Created:</span>
+                    <span class="font-semibold">{{ project.created_at.strftime('%B %d, %Y at %I:%M %p') }}</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Budget Breakdown -->
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <h2 class="text-xl font-bold text-gray-900 mb-4">
+                <i class="fas fa-rupee-sign text-green-600 mr-2"></i>Budget Analysis
+            </h2>
+            
+            {% if project.budget_allocated and project.budget_allocated > 0 %}
+            <div class="space-y-4">
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-600">Total Allocated:</span>
+                    <span class="text-xl font-bold text-green-600">₹{{ "{:,.0f}".format(project.budget_allocated) }}</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-600">Total Spent:</span>
+                    <span class="text-xl font-bold text-orange-600">₹{{ "{:,.0f}".format(project.budget_spent or 0) }}</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-600">Remaining:</span>
+                    <span class="text-xl font-bold text-blue-600">₹{{ "{:,.0f}".format((project.budget_allocated or 0) - (project.budget_spent or 0)) }}</span>
+                </div>
+                
+                <!-- Budget Progress Bar -->
+                <div class="mt-4">
+                    <div class="flex justify-between text-sm text-gray-600 mb-2">
+                        <span>Budget Utilization</span>
+                        <span>{{ "{:.1f}".format(((project.budget_spent or 0) / project.budget_allocated * 100) if project.budget_allocated > 0 else 0) }}%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-3">
+                        <div class="bg-gradient-to-r from-green-500 to-orange-500 h-3 rounded-full budget-progress-bar" 
+                             data-budget-progress="{% if project.budget_allocated and project.budget_allocated > 0 %}{{ ((project.budget_spent or 0) / project.budget_allocated * 100)|round(1) }}{% else %}0{% endif %}"></div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <p class="text-gray-500">No budget allocated yet.</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Project Updates -->
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="text-xl font-bold text-gray-900">
+                <i class="fas fa-history text-blue-600 mr-2"></i>Project Updates
+            </h2>
+            <button class="add-update-btn bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg" data-project-id="{{ project.id }}">
+                <i class="fas fa-plus mr-2"></i>Add Update
+            </button>
+        </div>
+        
+        {% if updates %}
+        <div class="space-y-4">
+            {% for update in updates %}
+            <div class="border border-gray-200 rounded-lg p-4">
+                <div class="flex items-start justify-between mb-2">
+                    <h3 class="font-semibold text-gray-900">{{ update.title }}</h3>
+                    <span class="text-sm text-gray-500">{{ update.timestamp.strftime('%B %d, %Y at %I:%M %p') }}</span>
+                </div>
+                <p class="text-gray-700 mb-3">{{ update.description }}</p>
+                
+                {% if update.progress_percentage is not none %}
+                <div class="flex items-center text-sm text-gray-600">
+                    <i class="fas fa-chart-line mr-2"></i>
+                    Progress updated to {{ update.progress_percentage }}%
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-8">
+            <i class="fas fa-clipboard-list text-gray-400 text-4xl mb-4"></i>
+            <p class="text-gray-500 mb-4">No updates yet for this project</p>
+            <button class="add-first-update-btn bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg" data-project-id="{{ project.id }}">
+                <i class="fas fa-plus mr-2"></i>Add Your First Update
+            </button>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Action Buttons -->
+    <div class="flex justify-between mt-6">
+        <a href="{{ url_for('department_admin.projects') }}" class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg">
+            <i class="fas fa-arrow-left mr-2"></i>Back to Projects
+        </a>
+        
+        <div class="space-x-4">
+            <button class="edit-project-btn bg-yellow-600 hover:bg-yellow-700 text-white px-6 py-3 rounded-lg" data-project-id="{{ project.id }}">
+                <i class="fas fa-edit mr-2"></i>Edit Project
+            </button>
+            <button class="add-update-btn bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg" data-project-id="{{ project.id }}">
+                <i class="fas fa-plus mr-2"></i>Add Update
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Daily Update Modal -->
+<div id="dailyUpdateModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+    <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold text-gray-900">Add Project Update</h3>
+            <button class="close-modal-btn text-gray-400 hover:text-gray-600">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        
+        <form id="dailyUpdateForm" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" id="update-project-id" name="project_id" value="{{ project.id }}">
+            
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Update Title</label>
+                <input type="text" name="title" required 
+                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+            </div>
+            
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                <textarea name="description" rows="4" required
+                          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"></textarea>
+            </div>
+            
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    Progress Percentage: <span id="progress-display">{{ project.progress_percentage or 0 }}</span>%
+                </label>
+                <input type="range" name="progress_percentage" min="0" max="100" 
+                       value="{{ project.progress_percentage or 0 }}"
+                       class="progress-slider w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+            </div>
+            
+            <div class="flex justify-end space-x-4">
+                <button type="button" class="cancel-modal-btn px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+                    Cancel
+                </button>
+                <button type="submit" class="px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg">
+                    Save Update
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Initialize progress bars
+document.addEventListener('DOMContentLoaded', function() {
+    // Set progress bar widths
+    const progressBar = document.querySelector('.project-progress-bar');
+    if (progressBar) {
+        const progress = progressBar.getAttribute('data-progress');
+        progressBar.style.width = progress + '%';
+    }
+    
+    const budgetBar = document.querySelector('.budget-progress-bar');
+    if (budgetBar) {
+        const budgetProgress = budgetBar.getAttribute('data-budget-progress');
+        budgetBar.style.width = budgetProgress + '%';
+    }
+    
+    // Add event listeners for buttons
+    document.querySelectorAll('.add-update-btn, .add-first-update-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const projectId = this.getAttribute('data-project-id');
+            addDailyUpdate(projectId);
+        });
+    });
+    
+    document.querySelectorAll('.edit-project-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const projectId = this.getAttribute('data-project-id');
+            editProject(projectId);
+        });
+    });
+    
+    // Modal close buttons
+    document.querySelectorAll('.close-modal-btn, .cancel-modal-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            closeDailyUpdateModal();
+        });
+    });
+    
+    // Progress slider
+    const progressSlider = document.querySelector('.progress-slider');
+    if (progressSlider) {
+        progressSlider.addEventListener('input', function() {
+            updateProgressDisplay(this.value);
+        });
+    }
+});
+
+function addDailyUpdate(projectId) {
+    document.getElementById('update-project-id').value = projectId;
+    const modal = document.getElementById('dailyUpdateModal');
+    modal.classList.remove('hidden');
+}
+
+function closeDailyUpdateModal() {
+    const modal = document.getElementById('dailyUpdateModal');
+    modal.classList.add('hidden');
+    document.getElementById('dailyUpdateForm').reset();
+    document.getElementById('progress-display').textContent = '{{ project.progress_percentage or 0 }}';
+}
+
+function updateProgressDisplay(value) {
+    document.getElementById('progress-display').textContent = value;
+}
+
+function editProject(projectId) {
+    alert('Edit project functionality - to be implemented');
+}
+
+// Handle form submission
+document.getElementById('dailyUpdateForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    
+    fetch('/department-admin/daily-updates', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            closeDailyUpdateModal();
+            location.reload();
+        } else {
+            alert('Error adding update: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while saving the update.');
+    });
+});
+</script>
+
+{% endblock %}

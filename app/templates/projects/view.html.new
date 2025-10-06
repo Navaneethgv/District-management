@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Back Button -->
+        <div class="mb-6">
+            <a href="{{ url_for('projects.index') }}" class="inline-flex items-center text-sm text-gray-600 hover:text-gray-900">
+                <i class="fas fa-arrow-left mr-2"></i>
+                Back to Projects
+            </a>
+        </div>
+
+        <!-- Header Card -->
+        <div class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl border border-white/20 p-8 mb-8">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+                <div class="mb-6 lg:mb-0">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-project-diagram text-white text-xl"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-3xl font-bold text-gray-900">{{ project.name }}</h1>
+                            <p class="text-gray-600 mt-1 flex items-center">
+                                <i class="fas fa-fingerprint text-gray-400 mr-2"></i>
+                                {{ project.unique_id }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    {% if current_user.role in ['district_admin', 'department_admin'] %}
+                    <a href="{{ url_for('projects.edit_project', id=project.id) }}"
+                        class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold rounded-xl hover:shadow-lg transition-all duration-300">
+                        <i class="fas fa-edit mr-2"></i>
+                        Edit Project
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Project Overview Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <!-- Status Card -->
+            <div class="bg-white/80 backdrop-blur-lg rounded-xl shadow-lg border border-white/20 p-6">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-semibold text-gray-500">Status</h3>
+                    <span class="px-3 py-1 text-sm font-semibold rounded-full 
+                        {% if project.status == 'Completed' %}
+                            bg-green-100 text-green-800
+                        {% elif project.status == 'In Progress' %}
+                            bg-blue-100 text-blue-800
+                        {% elif project.status == 'Blocked' %}
+                            bg-red-100 text-red-800
+                        {% else %}
+                            bg-gray-100 text-gray-800
+                        {% endif %}">
+                        {{ project.status }}
+                    </span>
+                </div>
+                <div class="mt-4">
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="h-2 rounded-full 
+                            {% if project.status == 'Completed' %}
+                                bg-green-500
+                            {% elif project.status == 'In Progress' %}
+                                bg-blue-500
+                            {% elif project.status == 'Blocked' %}
+                                bg-red-500
+                            {% else %}
+                                bg-gray-500
+                            {% endif %}"
+                            style="width:{{ project.progress_percentage }}%">
+                        </div>
+                    </div>
+                    <p class="text-2xl font-bold text-gray-900 mt-2">{{ "%.1f"|format(project.progress_percentage) }}%</p>
+                </div>
+            </div>
+
+            <!-- Department Card -->
+            <div class="bg-white/80 backdrop-blur-lg rounded-xl shadow-lg border border-white/20 p-6">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-semibold text-gray-500">Department</h3>
+                    <i class="fas fa-building text-gray-400"></i>
+                </div>
+                <div class="mt-4">
+                    <p class="text-xl font-bold text-gray-900">{{ project.department.name }}</p>
+                </div>
+            </div>
+
+            <!-- Budget Card -->
+            <div class="bg-white/80 backdrop-blur-lg rounded-xl shadow-lg border border-white/20 p-6">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-semibold text-gray-500">Budget</h3>
+                    <i class="fas fa-money-bill-wave text-gray-400"></i>
+                </div>
+                <div class="mt-4">
+                    <p class="text-2xl font-bold text-gray-900">₹{{ "{:,.2f}".format(project.budget_allocated) }}</p>
+                    <p class="text-sm text-gray-500 mt-1">
+                        Spent: ₹{{ "{:,.2f}".format(project.budget_spent) }}
+                        ({{ "%.1f"|format(project.budget_spent / project.budget_allocated * 100 if project.budget_allocated else 0) }}%)
+                    </p>
+                </div>
+            </div>
+
+            <!-- Timeline Card -->
+            <div class="bg-white/80 backdrop-blur-lg rounded-xl shadow-lg border border-white/20 p-6">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-semibold text-gray-500">Timeline</h3>
+                    <i class="fas fa-calendar text-gray-400"></i>
+                </div>
+                <div class="mt-4">
+                    <div class="space-y-2">
+                        <div class="flex items-center text-sm">
+                            <i class="fas fa-play text-green-500 mr-2"></i>
+                            <span class="text-gray-600">{{ project.start_date.strftime('%b %d, %Y') }}</span>
+                        </div>
+                        <div class="flex items-center text-sm">
+                            <i class="fas fa-flag text-red-500 mr-2"></i>
+                            <span class="text-gray-600">{{ project.target_end_date.strftime('%b %d, %Y') }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Details Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Description Card -->
+            <div class="bg-white/80 backdrop-blur-lg rounded-xl shadow-lg border border-white/20 p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold text-gray-900">Description</h3>
+                    <i class="fas fa-align-left text-gray-400"></i>
+                </div>
+                <p class="text-gray-700 whitespace-pre-line">{{ project.description }}</p>
+            </div>
+
+            <!-- Location Card -->
+            {% if project.latitude and project.longitude %}
+            <div class="bg-white/80 backdrop-blur-lg rounded-xl shadow-lg border border-white/20 p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold text-gray-900">Location</h3>
+                    <i class="fas fa-map-marker-alt text-gray-400"></i>
+                </div>
+                <div id="map" class="h-64 rounded-lg"></div>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if current_user.role != 'district_admin' %}
+        <!-- Update Status Section -->
+        <div class="mt-8">
+            <div class="bg-white/80 backdrop-blur-lg rounded-xl shadow-lg border border-white/20 p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-lg font-semibold text-gray-900">Update Project Status</h3>
+                    <i class="fas fa-pencil-alt text-gray-400"></i>
+                </div>
+                <form action="{{ url_for('projects.update_status', id=project.id) }}" method="POST" class="space-y-6">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div>
+                            <label for="status" class="block text-sm font-medium text-gray-700 mb-2">Project Status</label>
+                            <select name="status" id="status"
+                                    class="block w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-blue-500 focus:ring-blue-500 bg-white/50">
+                                <option value="Not Started" {% if project.status == 'Not Started' %}selected{% endif %}>Not Started</option>
+                                <option value="In Progress" {% if project.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                                <option value="Blocked" {% if project.status == 'Blocked' %}selected{% endif %}>Blocked</option>
+                                <option value="Completed" {% if project.status == 'Completed' %}selected{% endif %}>Completed</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="progress_percentage" class="block text-sm font-medium text-gray-700 mb-2">Progress (%)</label>
+                            <div class="relative">
+                                <input type="number" name="progress_percentage" id="progress_percentage"
+                                       value="{{ project.progress_percentage }}"
+                                       class="block w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-blue-500 focus:ring-blue-500 bg-white/50"
+                                       required min="0" max="100" step="0.1">
+                                <div class="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none">
+                                    <span class="text-gray-500">%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <button type="submit"
+                                class="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold rounded-xl hover:shadow-lg transition-all duration-300">
+                            <i class="fas fa-save mr-2"></i>
+                            Update Status
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

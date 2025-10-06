@@ -1,0 +1,410 @@
+{% extends "department_admin/base.html" %}
+
+{% block title %}Projects{% endblock %}
+
+{% block content %}
+<!-- Projects Section -->
+<section id="projects">
+    <div class="mb-6">
+        <h2 class="text-3xl font-bold text-gray-900 mb-2">Project Management</h2>
+        <p class="text-gray-600">Manage and monitor all department projects</p>
+    </div>
+
+    <!-- Project Filters -->
+    <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center space-x-4">
+                <label class="text-sm font-medium text-gray-700">Filter by Status:</label>
+                <select id="project-filter" class="border border-gray-300 rounded-lg px-4 py-2">
+                    <option value="all">All Projects</option>
+                    <option value="Planning">Planning</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                    <option value="On Hold">On Hold</option>
+                    <option value="Blocked">Blocked</option>
+                </select>
+            </div>
+            
+            <div class="flex items-center space-x-2">
+                <button onclick="showAddProjectModal()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg">
+                    <i class="fas fa-plus mr-2"></i>Add Project
+                </button>
+                <button onclick="exportProjects()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
+                    <i class="fas fa-download mr-2"></i>Export
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Projects Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+        {% for project in projects %}
+        <div class="project-card bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-all duration-300" 
+             data-status="{{ project.status }}">
+            
+            <!-- Project Header -->
+            <div class="flex items-start justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-900 leading-tight">{{ project.name }}</h3>
+                <span class="status-badge status-{{ project.status.lower().replace(' ', '-') }}">
+                    {{ project.status }}
+                </span>
+            </div>
+
+            <!-- Project Description -->
+            <p class="text-gray-600 text-sm mb-4 line-clamp-2">{{ project.description or 'No description available' }}</p>
+
+            <!-- Progress Bar -->
+            <div class="mb-4">
+                <div class="flex justify-between items-center mb-1">
+                    <span class="text-sm font-medium text-gray-700">Progress</span>
+                    <span class="text-sm text-gray-500">{{ project.progress_percentage or 0 }}%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                    <div class="project-progress bg-blue-600 h-2 rounded-full transition-all duration-500" 
+                         data-progress="{{ project.progress_percentage or 0 }}"></div>
+                </div>
+            </div>
+
+            <!-- Budget Information -->
+            <div class="grid grid-cols-2 gap-4 mb-4 text-sm">
+                <div>
+                    <span class="text-gray-500">Budget Allocated</span>
+                    <p class="font-semibold text-green-600">₹{{ "{:,.0f}".format(project.budget_allocated or 0) }}</p>
+                </div>
+                <div>
+                    <span class="text-gray-500">Budget Spent</span>
+                    <p class="font-semibold text-blue-600">₹{{ "{:,.0f}".format(project.budget_spent or 0) }}</p>
+                </div>
+            </div>
+
+            <!-- Project Dates -->
+            <div class="grid grid-cols-2 gap-4 mb-4 text-sm">
+                <div>
+                    <span class="text-gray-500">Start Date</span>
+                    <p class="font-medium">{{ project.start_date.strftime('%d %b %Y') if project.start_date else 'Not set' }}</p>
+                </div>
+                <div>
+                    <span class="text-gray-500">End Date</span>
+                    <p class="font-medium">{{ project.end_date.strftime('%d %b %Y') if project.end_date else 'Not set' }}</p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex space-x-2">
+                <button data-project-id="{{ project.id }}" 
+                        class="view-project-btn flex-1 bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm">
+                    <i class="fas fa-eye mr-1"></i>View
+                </button>
+                <button data-project-id="{{ project.id }}" 
+                        class="add-update-btn flex-1 bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-lg text-sm">
+                    <i class="fas fa-plus mr-1"></i>Update
+                </button>
+                <button data-project-id="{{ project.id }}" 
+                        class="edit-project-btn bg-yellow-600 hover:bg-yellow-700 text-white px-3 py-2 rounded-lg text-sm">
+                    <i class="fas fa-edit"></i>
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Empty State -->
+    {% if not projects %}
+    <div class="bg-white rounded-xl shadow-lg p-12 text-center">
+        <div class="bg-gray-100 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6">
+            <i class="fas fa-project-diagram text-gray-400 text-3xl"></i>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-900 mb-2">No Projects Found</h3>
+        <p class="text-gray-600 mb-6">You haven't created any projects yet. Start by adding your first project.</p>
+        <button onclick="showAddProjectModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg">
+            <i class="fas fa-plus mr-2"></i>Add Your First Project
+        </button>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block modals %}
+<!-- Add Project Modal -->
+<div id="addProjectModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+    <div class="relative top-10 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-2/3 shadow-lg rounded-md bg-white">
+        <div class="flex justify-between items-center pb-4 border-b">
+            <h3 class="text-lg font-semibold text-gray-900">Add New Project</h3>
+            <button onclick="closeAddProjectModal()" class="text-gray-400 hover:text-gray-600">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        
+        <form id="addProjectForm" class="p-6 space-y-4">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Project Name</label>
+                    <input type="text" name="name" class="w-full border border-gray-300 rounded-lg px-4 py-2" required>
+                </div>
+                
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                    <textarea name="description" rows="3" class="w-full border border-gray-300 rounded-lg px-4 py-2"></textarea>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Start Date</label>
+                    <input type="date" name="start_date" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">End Date</label>
+                    <input type="date" name="end_date" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Budget Allocated</label>
+                    <input type="number" name="budget_allocated" class="w-full border border-gray-300 rounded-lg px-4 py-2" step="0.01" min="0">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                    <select name="status" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                        <option value="Planning">Planning</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="On Hold">On Hold</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Blocked">Blocked</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="flex justify-end space-x-3 mt-6">
+                <button type="button" onclick="closeAddProjectModal()" class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+                    Cancel
+                </button>
+                <button type="submit" class="px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg">
+                    <i class="fas fa-save mr-2"></i>Create Project
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Daily Update Modal -->
+<div id="dailyUpdateModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+    <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white">
+        <div class="flex justify-between items-center pb-4 border-b">
+            <h3 class="text-lg font-semibold text-gray-900">Add Daily Update</h3>
+            <button onclick="closeDailyUpdateModal()" class="text-gray-400 hover:text-gray-600">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        
+        <form id="dailyUpdateForm" class="p-6 space-y-4">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" id="update-project-id" name="project_id" value="">
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Update Description</label>
+                <textarea name="update_text" rows="4" class="w-full border border-gray-300 rounded-lg px-4 py-2" placeholder="Describe today's progress..." required></textarea>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Progress (%)</label>
+                    <input type="range" name="progress_percentage" min="0" max="100" value="0" class="w-full" onchange="updateProgressDisplay(this.value)">
+                    <div class="text-center text-sm text-blue-600 font-semibold mt-1">
+                        <span id="progress-display">0</span>%
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Budget Spent Today</label>
+                    <input type="number" name="budget_spent_today" class="w-full border border-gray-300 rounded-lg px-4 py-2" placeholder="0.00" step="0.01">
+                </div>
+            </div>
+            
+            <div class="flex justify-end space-x-3">
+                <button type="button" onclick="closeDailyUpdateModal()" class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+                    Cancel
+                </button>
+                <button type="submit" class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg">
+                    <i class="fas fa-save mr-2"></i>Save Update
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_styles %}
+.status-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.status-planning { background-color: #fef3c7; color: #92400e; }
+.status-in-progress { background-color: #dbeafe; color: #1d4ed8; }
+.status-completed { background-color: #dcfce7; color: #166534; }
+.status-on-hold { background-color: #fef3c7; color: #92400e; }
+.status-blocked { background-color: #fee2e2; color: #dc2626; }
+
+.project-card:hover {
+    transform: translateY(-4px);
+}
+
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Set progress bar widths after page load
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.project-progress').forEach(function(bar) {
+        bar.style.width = bar.getAttribute('data-progress') + '%';
+    });
+});
+
+// Project filtering
+document.getElementById('project-filter').addEventListener('change', function() {
+    const filter = this.value;
+    const projects = document.querySelectorAll('.project-card');
+    
+    projects.forEach(function(project) {
+        if (filter === 'all' || project.getAttribute('data-status') === filter) {
+            project.style.display = 'block';
+        } else {
+            project.style.display = 'none';
+        }
+    });
+});
+
+// Modal Functions
+function showAddProjectModal() {
+    const modal = document.getElementById('addProjectModal');
+    modal.classList.remove('hidden');
+}
+
+function closeAddProjectModal() {
+    const modal = document.getElementById('addProjectModal');
+    modal.classList.add('hidden');
+    document.getElementById('addProjectForm').reset();
+}
+
+function addDailyUpdate(projectId) {
+    document.getElementById('update-project-id').value = projectId;
+    const modal = document.getElementById('dailyUpdateModal');
+    modal.classList.remove('hidden');
+}
+
+function closeDailyUpdateModal() {
+    const modal = document.getElementById('dailyUpdateModal');
+    modal.classList.add('hidden');
+    document.getElementById('dailyUpdateForm').reset();
+    document.getElementById('progress-display').textContent = '0';
+}
+
+function updateProgressDisplay(value) {
+    document.getElementById('progress-display').textContent = value;
+}
+
+function viewProjectDetails(projectId) {
+    window.location.href = `/department-admin/projects/${projectId}`;
+}
+
+function editProject(projectId) {
+    // Implementation for edit project
+    alert('Edit project functionality - to be implemented');
+}
+
+function exportProjects() {
+    // Implementation for export projects
+    window.location.href = '/department-admin/projects/export';
+}
+
+// Event listeners for project buttons
+document.addEventListener('DOMContentLoaded', function() {
+    // View project buttons
+    document.querySelectorAll('.view-project-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const projectId = this.getAttribute('data-project-id');
+            viewProjectDetails(projectId);
+        });
+    });
+    
+    // Add update buttons
+    document.querySelectorAll('.add-update-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const projectId = this.getAttribute('data-project-id');
+            addDailyUpdate(projectId);
+        });
+    });
+    
+    // Edit project buttons
+    document.querySelectorAll('.edit-project-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const projectId = this.getAttribute('data-project-id');
+            editProject(projectId);
+        });
+    });
+});
+
+// Handle form submissions
+document.getElementById('addProjectForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    
+    fetch('/department-admin/projects/add', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrf_token]').value
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            closeAddProjectModal();
+            location.reload();
+        } else {
+            alert('Error adding project: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while saving the project.');
+    });
+});
+
+document.getElementById('dailyUpdateForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    
+    fetch('/department-admin/daily-updates', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            closeDailyUpdateModal();
+            location.reload();
+        } else {
+            alert('Error adding update: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while saving the update.');
+    });
+});
+</script>
+{% endblock %}

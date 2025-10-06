@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}User Profile{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-6">
+    <div class="max-w-3xl mx-auto">
+        <h1 class="text-2xl font-bold mb-6">User Profile</h1>
+        
+        <div class="bg-white shadow-md rounded-lg p-6">
+            <form method="POST" action="{{ url_for('users.update_profile') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="username">
+                        Username
+                    </label>
+                    <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                           id="username"
+                           type="text"
+                           name="username"
+                           value="{{ current_user.username }}"
+                           readonly>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="email">
+                        Email
+                    </label>
+                    <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                           id="email"
+                           type="email"
+                           name="email"
+                           value="{{ current_user.email }}"
+                           required>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="current_password">
+                        Current Password (required to make changes)
+                    </label>
+                    <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                           id="current_password"
+                           type="password"
+                           name="current_password"
+                           required>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="new_password">
+                        New Password (leave blank to keep current)
+                    </label>
+                    <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                           id="new_password"
+                           type="password"
+                           name="new_password">
+                </div>
+                
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="confirm_password">
+                        Confirm New Password
+                    </label>
+                    <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                           id="confirm_password"
+                           type="password"
+                           name="confirm_password">
+                </div>
+                
+                <div class="flex items-center justify-between">
+                    <button class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+                            type="submit">
+                        Update Profile
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <div class="mt-6 bg-white shadow-md rounded-lg p-6">
+            <h2 class="text-xl font-bold mb-4">Account Information</h2>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <p class="text-gray-600">Role</p>
+                    <p class="font-semibold">{{ current_user.role }}</p>
+                </div>
+                <div>
+                    <p class="text-gray-600">Department</p>
+                    <p class="font-semibold">{{ current_user.department.name if current_user.department else 'N/A' }}</p>
+                </div>
+                <div>
+                    <p class="text-gray-600">Last Login</p>
+                    <p class="font-semibold">{{ current_user.last_login.strftime('%Y-%m-%d %H:%M:%S') if current_user.last_login else 'Never' }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

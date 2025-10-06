@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+{% block title %}Daily Update - {{ project.name }}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
+    <!-- Header Section -->
+    <div class="bg-white/80 backdrop-blur-lg border-b border-gray-200/50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900 flex items-center">
+                        <i class="fas fa-edit mr-3 text-green-600"></i>
+                        Daily Project Update
+                    </h1>
+                    <p class="text-gray-600 mt-1">{{ project.name }} ({{ project.unique_id }})</p>
+                </div>
+                <div class="flex space-x-3">
+                    <button onclick="goBack()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors">
+                        <i class="fas fa-arrow-left mr-2"></i>Go Back
+                    </button>
+                    <a href="{{ url_for('project_management.generate_project_report', project_id=project.id) }}" 
+                       class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors">
+                        <i class="fas fa-download mr-2"></i>Download Report
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mx-auto px-6 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Main Update Form -->
+            <div class="lg:col-span-2">
+                <!-- Project Info Card -->
+                <div class="bg-white/80 backdrop-blur-lg rounded-xl shadow-lg border border-white/20 p-6 mb-6">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-info-circle mr-2 text-blue-600"></i>
+                        Project Information
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <span class="text-sm text-gray-600">Status:</span>
+                            <span class="ml-2 px-2 py-1 text-xs font-medium rounded-full
+                                {% if project.status == 'Completed' %}bg-green-100 text-green-800
+                                {% elif project.status == 'In Progress' %}bg-blue-100 text-blue-800
+                                {% elif project.status == 'Blocked' %}bg-red-100 text-red-800
+                                {% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                                {{ project.status }}
+                            </span>
+                        </div>
+                        
+                        <div>
+                            <span class="text-sm text-gray-600">Progress:</span>
+                            <span class="ml-2 font-semibold text-blue-600">{{ project.progress_percentage or 0 }}%</span>
+                        </div>
+                        
+                        <div>
+                            <span class="text-sm text-gray-600">Target Date:</span>
+                            <span class="ml-2 font-medium text-gray-900">{{ project.target_end_date.strftime('%Y-%m-%d') }}</span>
+                        </div>
+                        
+                        <div>
+                            <span class="text-sm text-gray-600">Budget Used:</span>
+                            <span class="ml-2 font-semibold text-green-600">
+                                ₹{{ "%d"|format((project.budget_spent or 0)|round|int) }} / ₹{{ "%d"|format((project.budget_allocated or 0)|round|int) }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <!-- Progress Bar -->
+                    <div class="mt-4">
+                        <div class="flex justify-between text-sm text-gray-600 mb-1">
+                            <span>Project Progress</span>
+                            <span>{{ project.progress_percentage or 0 }}%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-3">
+                            <div class="bg-blue-600 h-3 rounded-full transition-all duration-500 project-progress-bar"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daily Update Form -->
+                <div class="bg-white/80 backdrop-blur-lg rounded-xl shadow-lg border border-white/20 p-6">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-6 flex items-center">
+                        <i class="fas fa-plus-circle mr-2 text-green-600"></i>
+                        Submit Daily Update
+                        <span class="ml-2 text-sm font-normal text-gray-500">({{ "today"|strftime('%Y-%m-%d') }})</span>
+                    </h2>
+
+                    <form action="{{ url_for('project_management.submit_daily_update', project_id=project.id) }}" method="POST" class="space-y-6">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        
+                        <!-- Update Type -->
+                        <div>
+                            <label for="update_type" class="block text-sm font-medium text-gray-700 mb-2">Update Type</label>
+                            <select id="update_type" name="update_type" required 
+                                    class="block w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+                                <option value="progress">Progress Update</option>
+                                <option value="status">Status Change</option>
+                                <option value="budget">Budget Update</option>
+                                <option value="issue">Issue/Concern</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+
+                        <!-- Update Message -->
+                        <div>
+                            <label for="update_message" class="block text-sm font-medium text-gray-700 mb-2">
+                                Daily Update Message <span class="text-red-500">*</span>
+                            </label>
+                            <textarea id="update_message" name="update_message" rows="4" required 
+                                      placeholder="Describe today's progress, achievements, challenges, or any important updates..."
+                                      class="block w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-blue-500 resize-none"></textarea>
+                            <p class="mt-1 text-xs text-gray-500">Be specific about work completed, materials used, people involved, etc.</p>
+                        </div>
+
+                        <!-- Progress Percentage -->
+                        <div>
+                            <label for="progress_percentage" class="block text-sm font-medium text-gray-700 mb-2">
+                                Update Progress Percentage
+                            </label>
+                            <div class="flex items-center space-x-4">
+                                <input type="range" id="progress_percentage" name="progress_percentage" 
+                                       min="0" max="100" value="{{ project.progress_percentage or 0 }}"
+                                       class="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                                       oninput="updateProgressDisplay(this.value)">
+                                <span id="progress_display" class="text-sm font-semibold text-blue-600 min-w-[40px]">{{ project.progress_percentage or 0 }}%</span>
+                            </div>
+                            <p class="mt-1 text-xs text-gray-500">Current: {{ project.progress_percentage or 0 }}% - Update if there's been progress</p>
+                        </div>
+
+                        <!-- Status Update -->
+                        <div>
+                            <label for="status" class="block text-sm font-medium text-gray-700 mb-2">
+                                Project Status
+                            </label>
+                            <select id="status" name="status" 
+                                    class="block w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+                                <option value="">Keep current status ({{ project.status }})</option>
+                                <option value="Not Started" {% if project.status == 'Not Started' %}selected{% endif %}>Not Started</option>
+                                <option value="In Progress" {% if project.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                                <option value="Blocked" {% if project.status == 'Blocked' %}selected{% endif %}>Blocked</option>
+                                <option value="Completed" {% if project.status == 'Completed' %}selected{% endif %}>Completed</option>
+                            </select>
+                        </div>
+
+                        <!-- Daily Budget Spent -->
+                        <div>
+                            <label for="budget_spent_today" class="block text-sm font-medium text-gray-700 mb-2">
+                                Additional Budget Spent Today (₹)
+                            </label>
+                            <input type="number" id="budget_spent_today" name="budget_spent_today" 
+                                   min="0" step="0.01" placeholder="0.00"
+                                   class="block w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+                            <p class="mt-1 text-xs text-gray-500">Enter any additional amount spent today (materials, labor, etc.)</p>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="pt-4">
+                            <button type="submit" 
+                                    class="w-full bg-gradient-to-r from-green-600 to-blue-600 text-white font-semibold py-3 px-6 rounded-xl hover:shadow-lg transition-all duration-300">
+                                <i class="fas fa-save mr-2"></i>
+                                Submit Daily Update
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="space-y-6">
+                <!-- Today's Updates -->
+                <div class="bg-white/80 backdrop-blur-lg rounded-xl shadow-lg border border-white/20 p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-calendar-day mr-2 text-green-600"></i>
+                        Today's Updates
+                    </h3>
+                    
+                    {% if today_updates %}
+                        <div class="space-y-3">
+                            {% for update in today_updates %}
+                            <div class="p-3 bg-green-50 rounded-lg border border-green-200">
+                                <div class="flex items-start space-x-3">
+                                    <i class="fas fa-clock text-green-600 mt-1"></i>
+                                    <div class="flex-1">
+                                        <p class="text-sm font-medium text-green-800">{{ update.update_type.title() }}</p>
+                                        <p class="text-xs text-green-700 mt-1">{{ update.message[:100] }}{% if update.message|length > 100 %}...{% endif %}</p>
+                                        <p class="text-xs text-green-600 mt-1">{{ update.timestamp.strftime('%H:%M') }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-sm text-gray-500 text-center py-4">No updates submitted today</p>
+                    {% endif %}
+                </div>
+
+                <!-- Recent History -->
+                <div class="bg-white/80 backdrop-blur-lg rounded-xl shadow-lg border border-white/20 p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-history mr-2 text-blue-600"></i>
+                        Recent History (7 days)
+                    </h3>
+                    
+                    <div class="space-y-3 max-h-96 overflow-y-auto">
+                        {% for update in recent_history %}
+                        <div class="p-3 bg-gray-50 rounded-lg border border-gray-200">
+                            <div class="flex items-start space-x-3">
+                                <div class="w-2 h-2 bg-blue-500 rounded-full mt-2 flex-shrink-0"></div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-medium text-gray-900">{{ update.update_type.title() }}</p>
+                                    <p class="text-xs text-gray-600">{{ update.message[:80] }}{% if update.message|length > 80 %}...{% endif %}</p>
+                                    <p class="text-xs text-gray-500 mt-1">
+                                        {{ update.timestamp.strftime('%Y-%m-%d %H:%M') }} by {{ update.user.username }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        
+                        {% if not recent_history %}
+                        <p class="text-sm text-gray-500 text-center py-4">No recent updates</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="bg-white/80 backdrop-blur-lg rounded-xl shadow-lg border border-white/20 p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-bolt mr-2 text-purple-600"></i>
+                        Quick Actions
+                    </h3>
+                    
+                    <div class="space-y-2">
+                        <button onclick="fillProgressTemplate()" 
+                                class="w-full bg-blue-100 hover:bg-blue-200 text-blue-800 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-left">
+                            <i class="fas fa-clipboard-list mr-2"></i>Progress Template
+                        </button>
+                        
+                        <button onclick="fillIssueTemplate()" 
+                                class="w-full bg-red-100 hover:bg-red-200 text-red-800 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-left">
+                            <i class="fas fa-exclamation-triangle mr-2"></i>Report Issue
+                        </button>
+                        
+                        <button onclick="fillCompletionTemplate()" 
+                                class="w-full bg-green-100 hover:bg-green-200 text-green-800 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-left">
+                            <i class="fas fa-check-circle mr-2"></i>Mark Complete
+                        </button>
+                        
+                        <a href="{{ url_for('project_management.project_dashboard') }}" 
+                           class="block w-full bg-gray-100 hover:bg-gray-200 text-gray-800 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-center">
+                            <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Update progress display
+function updateProgressDisplay(value) {
+    document.getElementById('progress_display').textContent = value + '%';
+}
+
+// Go back function
+function goBack() {
+    window.history.back();
+}
+
+// Fill progress template
+function fillProgressTemplate() {
+    const textarea = document.getElementById('update_message');
+    const template = `Today's Progress:
+• Work completed:
+• Materials used:
+• Workers involved:
+• Challenges faced:
+• Next steps:
+• Expected completion:`;
+    
+    textarea.value = template;
+    document.getElementById('update_type').value = 'progress';
+}
+
+// Fill issue template
+function fillIssueTemplate() {
+    const textarea = document.getElementById('update_message');
+    const template = `Issue Report:
+• Issue description:
+• Impact on project:
+• Proposed solution:
+• Support needed:
+• Estimated delay:`;
+    
+    textarea.value = template;
+    document.getElementById('update_type').value = 'issue';
+}
+
+// Fill completion template
+function fillCompletionTemplate() {
+    const textarea = document.getElementById('update_message');
+    const template = `Project Completion:
+• Final deliverables:
+• Quality check completed:
+• Documentation submitted:
+• Handover details:
+• Lessons learned:`;
+    
+    textarea.value = template;
+    document.getElementById('update_type').value = 'status';
+    document.getElementById('status').value = 'Completed';
+    document.getElementById('progress_percentage').value = 100;
+    updateProgressDisplay(100);
+}
+
+// Auto-save functionality (optional)
+let autoSaveTimer;
+function autoSave() {
+    clearTimeout(autoSaveTimer);
+    autoSaveTimer = setTimeout(() => {
+        const message = document.getElementById('update_message').value;
+        if (message.trim()) {
+            // Save to localStorage as backup
+            localStorage.setItem('draft_update_{{ project.id }}', message);
+        }
+    }, 2000);
+}
+
+// Load draft on page load
+document.addEventListener('DOMContentLoaded', function() {
+    const draft = localStorage.getItem('draft_update_{{ project.id }}');
+    if (draft && !document.getElementById('update_message').value) {
+        if (confirm('Found a saved draft. Would you like to restore it?')) {
+            document.getElementById('update_message').value = draft;
+        }
+    }
+    
+    // Set project progress bar width
+    document.querySelector('.project-progress-bar').style.width = '{{ project.progress_percentage or 0 }}%';
+    
+    // Add auto-save listener
+    document.getElementById('update_message').addEventListener('input', autoSave);
+});
+
+// Clear draft on successful submission
+document.querySelector('form').addEventListener('submit', function() {
+    localStorage.removeItem('draft_update_{{ project.id }}');
+});
+</script>
+{% endblock %}
